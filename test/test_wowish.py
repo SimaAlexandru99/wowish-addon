@@ -101,6 +101,13 @@ class TestEngineReal(unittest.TestCase):
 
 
 class TestEngineFake(unittest.TestCase):
+    def test_pick_char_compares_instants_not_text(self) -> None:
+        """13:00+03:00 is 10:00 UTC, older than 12:30+02:00 (10:30 UTC), though it sorts higher as text."""
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(eng, "WOW", tmp):
+            for f, t in (("char.json", "2026-11-16T13:00:00+03:00"), ("char_msi.json", "2026-11-16T12:30:00+02:00")):
+                Path(tmp, f).write_text(json.dumps({"agent_export": {"timestamp": t}}), encoding="utf-8")
+            self.assertTrue(eng.pick_char(None).endswith("char_msi.json"))
+
     def test_pick_char_missing_exits_clearly(self) -> None:
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(eng, "WOW", tmp):
             with self.assertRaises(SystemExit) as cm:

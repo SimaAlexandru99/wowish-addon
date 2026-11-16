@@ -453,9 +453,13 @@ def pick_char(explicit: str | None) -> str:
     if not cands:
         sys.exit(f"niciun char.json/char_msi.json în {WOW} (setează WOWISH_DATA_DIR sau --char)")
 
-    def ts(p: str) -> str:
+    def ts(p: str) -> datetime:
         d = json.loads(Path(p).read_text(encoding="utf-8"))
-        return (d.get("agent_export") or {}).get("timestamp") or d.get("generated_at") or ""
+        raw = (d.get("agent_export") or {}).get("timestamp") or d.get("generated_at") or ""
+        try:  # compare instants, not text: offsets differ across DST or PCs
+            return datetime.fromisoformat(raw).astimezone()  # naive -> local time
+        except ValueError:
+            return datetime.min.replace(tzinfo=timezone.utc)
     return max(cands, key=ts)
 
 

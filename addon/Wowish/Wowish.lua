@@ -43,7 +43,8 @@ local function charMismatch(d)
   local name = UnitName and UnitName("player")
   local want = d.character and d.character.name
   if not name or not want then return false end
-  return want ~= name and want:sub(1, #name) ~= name
+  -- export name may carry a suffix ("Name Suffix"); a bare prefix ("Chi" vs "Chimix") is another character
+  return not (want == name or want:sub(1, #name + 1) == name .. " ")
 end
 
 local function render()
