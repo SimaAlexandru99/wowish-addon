@@ -8,6 +8,7 @@ globals = { "WowishDB", "SLASH_WOWISH1", "SlashCmdList", "UISpecialFrames" }
 -- WoW client API (Mainline family / Forever) the addon reads. Extend when a new call is added.
 read_globals = {
   "CreateFrame", "C_Timer", "InCombatLockdown", "UnitAffectingCombat", "UnitName",
+  "UnitLevel", "UnitXP", "UnitXPMax", "C_QuestLog", "C_ClassTalents", "C_Container",
   "DEFAULT_CHAT_FRAME", "UIParent", "TomTom", "time",
   "Wowish_Data", -- prototype data file, removed in slice 6
 }

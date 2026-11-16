@@ -7,5 +7,7 @@
 ## X-License: GPL-3.0-or-later
 ## SavedVariables: WowishDB
 Core.lua
+Locale.lua
+RulesCommon.lua
 Wowish_Data.lua
 Wowish.lua
