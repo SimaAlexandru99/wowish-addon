@@ -139,13 +139,62 @@ describe("access and window layout", function()
       assert.equal(230, _G.WowishFrame.height)
       setTips(TIPS)
       local twoCards = _G.WowishFrame.height
-      assert.is_true(twoCards >= 230 and twoCards < 560)
+      assert.is_true(twoCards >= 230 and twoCards < 620)
+      local bar
+      for _, f in ipairs(mock.frames) do if f.template == "UIPanelScrollFrameTemplate" then bar = f.ScrollBar end end
+      assert.is_false(bar.shown) -- fits: no scroll bar
       local many = {}
       for i = 1, 5 do
         many[i] = { id = "t" .. i, priority = 1, what = string.rep("x", 400), why = string.rep("y", 400) }
       end
       setTips(many)
-      assert.equal(560, _G.WowishFrame.height)
+      assert.equal(620, _G.WowishFrame.height)
+      assert.is_true(bar.shown) -- does not fit: scroll bar
+    end)
+  end)
+
+  describe("tip buttons", function()
+    local ACT = {
+      { id = "talents", kind = "talent", priority = 95, what = "Spend.", action = { open = "talents" } },
+      { id = "bags", kind = "bags", priority = 86, what = "Bags.", action = { open = "bags" } },
+      { id = "trainer", kind = "trainer", priority = 80, what = "Train.", action = { open = "spellbook" } },
+      { id = "zone", kind = "zone", priority = 50, what = "Zone.", action = { open = "map", arg = 1440 } },
+      { id = "turnin", kind = "quest", priority = 90, what = "Turn in.",
+        waypoint = { map = 1413, x = 0.5, y = 0.5, title = "T" } },
+    }
+    before_each(function()
+      SlashCmdList.WOWISH("")
+      setTips(ACT)
+    end)
+
+    it("label each card with what its button opens", function()
+      local labels = {}
+      for _, c in ipairs(cards()) do labels[#labels + 1] = c.go.text end
+      assert.same({ "Talents", "Bags", "Spellbook", "Map", "Waypoint" }, labels)
+    end)
+
+    it("open the matching game window and nothing else", function()
+      for i = 1, 4 do cards()[i].go:Click() end
+      assert.same({ "talents", "bags", "spellbook", "map:1440" }, mock.opened)
+      cards()[5].go:Click()
+      assert.same({ map = 1413, x = 0.5, y = 0.5 }, mock.waypoint)
+    end)
+
+    it("explain in chat when a window cannot be opened", function()
+      _G.PlayerSpellsUtil = nil
+      cards()[1].go:Click()
+      assert.matches("cannot be opened from here", mock.lastChat())
+    end)
+
+    it("show the small x only while the mouse is over the card", function()
+      local c = cards()[1]
+      assert.is_false(c.hide.shown)
+      c.scripts.OnEnter(c)
+      assert.is_true(c.hide.shown)
+      c.scripts.OnLeave(c)
+      assert.is_false(c.hide.shown)
+      c.hide.scripts.OnEnter(c.hide)
+      assert.matches("comes back when things change", mock.tooltip[#mock.tooltip])
     end)
   end)
 

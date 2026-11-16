@@ -113,6 +113,19 @@ function ns.MapName(map)
   return info and info.name or ("map " .. tostring(map))
 end
 
+-- uiMapId of a zone named like a quest-log header, searched among the zones of the player's continent.
+-- nil when not found (then the world map just opens where the player is).
+function ns.ZoneMapID(name)
+  local M, map = C_Map, C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+  local info = map and M.GetMapInfo(map)
+  while info and info.mapType and info.mapType > 2 and info.parentMapID do -- 2 = continent
+    map, info = info.parentMapID, M.GetMapInfo(info.parentMapID)
+  end
+  for _, child in ipairs((map and M.GetMapChildrenInfo and M.GetMapChildrenInfo(map, 3, true)) or {}) do -- 3 = zone
+    if child.name == name then return child.mapID end
+  end
+end
+
 -- Player's uiMapId and position (0..1), or nil when the client cannot tell (instances, loading).
 function ns.PlayerPosition()
   local map = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")

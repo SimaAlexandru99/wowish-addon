@@ -9,6 +9,7 @@ function mock.reset()
 
   _G.CreateFrame = function(_, name, _, template)
     local f = mock.widget({ template = template })
+    if template == "UIPanelScrollFrameTemplate" then f.ScrollBar = mock.widget() end -- as the real template
     if name then _G[name] = f end
     mock.frames[#mock.frames + 1] = f
     return f
@@ -20,6 +21,13 @@ function mock.reset()
   mock.tooltip = {}
   _G.GameTooltip = mock.widget({ AddLine = function(_, text) mock.tooltip[#mock.tooltip + 1] = text end })
   mock.cursor = { 0, 0 }
+  mock.opened = {} -- game windows opened by tip buttons
+  _G.PlayerSpellsUtil = {
+    ToggleClassTalentFrame = function() table.insert(mock.opened, "talents") end,
+    ToggleSpellBookFrame = function() table.insert(mock.opened, "spellbook") end,
+  }
+  _G.OpenAllBags = function() table.insert(mock.opened, "bags") end
+  _G.OpenWorldMap = function(map) table.insert(mock.opened, "map:" .. tostring(map)) end
   _G.GetCursorPosition = function() return mock.cursor[1], mock.cursor[2] end
   _G.UISpecialFrames = {}
   _G.SlashCmdList = {}
@@ -126,7 +134,16 @@ function mapAPI()
       if not mock.playerX then return nil end
       return { GetXY = function() return mock.playerX, mock.playerY end }
     end,
-    GetMapInfo = function(map) return mock.mapNames[map] and { name = mock.mapNames[map] } end,
+    GetMapInfo = function(map)
+      if map == 1414 then return { name = "Kalimdor", mapType = 2 } end
+      return mock.mapNames[map] and { name = mock.mapNames[map], mapType = 3, parentMapID = 1414 }
+    end,
+    GetMapChildrenInfo = function(map)
+      if map ~= 1414 then return {} end
+      local out = {}
+      for id, name in pairs(mock.mapNames) do out[#out + 1] = { mapID = id, name = name } end
+      return out
+    end,
     CanSetUserWaypointOnMap = function() return mock.canWaypoint end,
     SetUserWaypoint = function(point) mock.waypoint = point end,
     ClearUserWaypoint = function() mock.waypoint = nil end,
@@ -193,6 +210,7 @@ local WIDGET = {
   GetWidth = function(self) return rawget(self, "width") or 0 end,
   GetCenter = function() return 0, 0 end,
   GetEffectiveScale = function() return 1 end,
+  IsMouseOver = function() return false end,
   SetScale = function(self, s) self.scale = s end,
   SetPoint = function(self, ...) self.point = { ... } end,
   GetPoint = function(self) return unpack(self.point or { "CENTER", nil, "CENTER", 0, 0 }) end,

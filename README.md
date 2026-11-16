@@ -17,7 +17,8 @@ click one. English and Romanian.
 - The **minimap button** (left-click: window, right-click: settings, drag: move; the number is how many tips are
   waiting), `/wowish`, the Addon Compartment, or a key you set in Key Bindings > AddOns: open/close the window.
 - Optional: a one-line bar under the minimap with the current #1 tip (Options > AddOns > Wowish).
-- Hover a card for its full text.
+- Hover a card for its full text and a small x to hide it. Each card has one button: Waypoint, or the game
+  window you need (Talents, Spellbook, Bags, Map). Buttons only open windows; they never act for you.
 - `/wowish go N`: waypoint to tip N. `/wowish clear`: remove it. `/wowish welcome`: the welcome screen.
 - Options > AddOns > Wowish: language, login line, window size, which tips to show.
 

@@ -123,7 +123,7 @@ ns.RegisterRule({
     local n = (classPts or 0) + (specPts or 0)
     if not has or n <= 0 then return {} end
     return { {
-      id = "talents", kind = "talent", priority = 95,
+      id = "talents", kind = "talent", priority = 95, action = { open = "talents" },
       what = string.format(L["You have %s."], ns.Count(n, "unspent talent point")),
       why = L["Open your talents and spend them: an unspent point is power you are not using."],
     } }
@@ -145,7 +145,8 @@ ns.RegisterRule({
     end
     if total == 0 or free > 4 then return {} end
     return { {
-      id = "bags", kind = "bags", priority = 65,
+      -- with 0 free slots loot is being lost right now
+      id = "bags", kind = "bags", priority = free == 0 and 86 or 65, action = { open = "bags" },
       what = string.format(L["Bags almost full: %s of %d."], ns.Count(free, "free slot"), total),
       why = L["With full bags you start leaving loot behind. Sell or destroy grey items."],
     } }
@@ -173,6 +174,7 @@ ns.RegisterRule({
       math.floor(UnitXP("player") / xpMax * 100), lvl) or ""
     return { {
       id = "zone:" .. best, kind = "zone", priority = 50, details = allTitles(quests),
+      action = { open = "map", arg = ns.ZoneMapID(best) },
       what = string.format(L["Keep questing in %s: %s at your level (%s)."],
         best, ns.Count(#quests, "open quest"), titles(quests, 3)),
       why = L["Most of your active objectives near your level are there, so the least travel per XP."] .. xp,
