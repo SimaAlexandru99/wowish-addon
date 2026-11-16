@@ -31,6 +31,11 @@ describe("UI", function()
     assert.is_function(Wowish_OnAddonCompartmentClick)
   end)
 
+  it("asks for fresh tips when the window opens", function()
+    slash("")
+    assert.equal(1, #mock.timers) -- throttled update scheduled
+  end)
+
   it("toggles the window from slash and compartment, Escape-closable", function()
     slash("")
     assert.is_true(ns.IsShown())

@@ -106,6 +106,19 @@ describe("QuestieDB integration", function()
       assert.matches("Turn in 2 quests in The Barrens: NearQ, FarQ", byId["turnin:1413"].what)
     end)
 
+    it("re-ranks after a zone change", function()
+      ns.Evaluate()
+      assert.equal("turnin:1413", ns.suggestions[1].id)
+      mock.playerMap = 1440 -- travelled to Ashenvale
+      mock.fire("ZONE_CHANGED_NEW_AREA")
+      mock.flush()
+      local prio = {}
+      for _, s in ipairs(ns.ruleById.turnin.evaluate()) do prio[s.id] = s.priority end
+      assert.equal(90, prio["turnin:1440"])
+      assert.equal(60, prio["turnin:1413"])
+      assert.equal("turnin:1440", ns.suggestions[1].id)
+    end)
+
     it("points the waypoint at the nearest turn-in on your map", function()
       local here = ns.ruleById.turnin.evaluate()[1]
       assert.equal(1413, here.waypoint.map)

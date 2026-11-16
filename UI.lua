@@ -180,6 +180,7 @@ function ns.Show()
   end
   build():Show()
   ns.Render()
+  ns.RequestUpdate() -- show what we have now, refresh within a second (map may have changed)
 end
 
 function ns.Toggle()

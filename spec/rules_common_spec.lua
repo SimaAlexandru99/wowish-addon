@@ -21,6 +21,8 @@ describe("common rules", function()
     assert.truthy(ns.frame.events.QUEST_LOG_UPDATE)
     assert.truthy(ns.frame.events.BAG_UPDATE_DELAYED)
     assert.truthy(ns.frame.events.TRAIT_CONFIG_UPDATED)
+    assert.truthy(ns.frame.events.ZONE_CHANGED_NEW_AREA)
+    assert.truthy(ns.frame.events.PLAYER_ENTERING_WORLD)
   end)
 
   describe("quest log", function()

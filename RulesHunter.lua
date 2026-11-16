@@ -61,7 +61,8 @@ local function nearestVendor(itemID)
 end
 
 ns.RegisterRule({
-  id = "ammo", events = { "PLAYER_LEVEL_UP", "BAG_UPDATE_DELAYED", "PLAYER_EQUIPMENT_CHANGED" },
+  id = "ammo", events = { "PLAYER_LEVEL_UP", "BAG_UPDATE_DELAYED", "PLAYER_EQUIPMENT_CHANGED",
+    "ZONE_CHANGED_NEW_AREA", "PLAYER_ENTERING_WORLD" }, -- the vendor waypoint is on the current map
   evaluate = function()
     local _, class = UnitClass("player")
     if class ~= "HUNTER" then return {} end

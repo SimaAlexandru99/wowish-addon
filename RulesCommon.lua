@@ -5,6 +5,8 @@ local _, ns = ...
 local L = ns.L
 
 local QUEST_EVENTS = { "QUEST_LOG_UPDATE", "PLAYER_LEVEL_UP" }
+-- Turn-in ranking depends on the player's map, so it must also follow zone changes.
+local TURNIN_EVENTS = { "QUEST_LOG_UPDATE", "PLAYER_LEVEL_UP", "ZONE_CHANGED_NEW_AREA", "PLAYER_ENTERING_WORLD" }
 
 -- Quest tags that mean "not solo questing": Group, PvP, Raid, Dungeon, Raid10, Raid25 (Enum.QuestTag).
 local GROUP_TAGS = { [1] = true, [41] = true, [62] = true, [81] = true, [88] = true, [89] = true }
@@ -49,7 +51,7 @@ local function titles(quests, max)
 end
 
 ns.RegisterRule({
-  id = "turnin", events = QUEST_EVENTS, maxInTop = 2,
+  id = "turnin", events = TURNIN_EVENTS, maxInTop = 2,
   evaluate = function()
     local done, openZones = {}, {}
     for _, q in ipairs(ns.ReadQuestLog()) do
