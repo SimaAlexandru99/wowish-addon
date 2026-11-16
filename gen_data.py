@@ -10,15 +10,13 @@ from __future__ import annotations
 
 import argparse
 import json
+from pathlib import Path
 import os
 import sys
 import unicodedata
 from datetime import datetime
 from typing import Any
 
-def _read(path: str, encoding: str = "utf-8") -> str:
-    with open(path, encoding=encoding) as fh:
-        return fh.read()
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -110,7 +108,7 @@ def main() -> int:
     ap.add_argument("--out", default=DEFAULT_OUT)
     ap.add_argument("--keep-diacritics", action="store_true")
     a = ap.parse_args()
-    data = json.loads(_read(a.inp, encoding="utf-8"))
+    data = json.loads(Path(a.inp).read_text(encoding="utf-8"))
     txt = render(data, fold=not a.keep_diacritics)
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     with open(a.out, "w", encoding="utf-8", newline="\n") as fh:

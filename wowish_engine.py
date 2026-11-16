@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from pathlib import Path
 import math
 import os
 import re
@@ -25,9 +26,6 @@ WOW = os.environ.get("WOWISH_DATA_DIR", os.path.expanduser("~/.hermes/workspace/
 sys.path.insert(0, HERE)
 import questie_local as qdb  # noqa: E402
 
-def _read(path: str, encoding: str = "utf-8") -> str:
-    with open(path, encoding=encoding) as fh:
-        return fh.read()
 
 
 # --- rule data (would become Lua tables in the addon) -----------------------------
@@ -124,7 +122,7 @@ def all_items(ctx: Ctx) -> list[dict[str, Any]]:
 
 def load_items(path: str) -> list[dict[str, Any]]:
     rows = []
-    for line in _read(path).splitlines():
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
         cols = line.rstrip("\n").split("|")
         if len(cols) < 10 or not cols[2].strip().isdigit():
             continue
@@ -238,7 +236,7 @@ def _chain_in_log(ctx: Ctx, qid: int) -> list[int]:
         if not stack:
             break
         cur = stack.pop()
-        for f in (12, 13):
+        for f in (qdb.QUEST_PRE_GROUP, qdb.QUEST_PRE_SINGLE):
             pre = qdb._field("Quest", cur, f) or []
             pre = list(pre.values()) if isinstance(pre, dict) else pre
             for p in pre:
@@ -256,7 +254,7 @@ def r_ranged(ctx: Ctx) -> list[Suggestion]:
     cur = next((i for i in ctx.items if i["id"] == eq.get("id")), None)
     cur_dps = cur["dps"] if cur and cur["dps"] else None
     if cur_dps is None:
-        m = re.search(r"\((\d+), ranged echipat\) = ([\d.]+) DPS", _read(ctx.items_path))
+        m = re.search(r"\((\d+), ranged echipat\) = ([\d.]+) DPS", Path(ctx.items_path).read_text(encoding="utf-8"))
         cur_dps = float(m.group(2)) if m and int(m.group(1)) == eq.get("id") else None
     if cur_dps is None:
         return []
@@ -279,7 +277,7 @@ def r_ranged(ctx: Ctx) -> list[Suggestion]:
     w, status = None, "lipsește coordonate"
     extra_why = ""
     if it["access"] == "quest" and it["quest_id"] and ctx.questie:
-        sb = qdb._field("Quest", it["quest_id"], 2) or []
+        sb = qdb._field("Quest", it["quest_id"], qdb.QUEST_STARTED_BY) or []
         npcs = qdb._as_list(sb, 1)
         if npcs:
             w, status = wp(ctx, "npc", npcs[0], f"Wowish: {it['name']} (quest)")
@@ -463,13 +461,13 @@ def pick_char(explicit: str | None) -> str:
         sys.exit(f"niciun char.json/char_msi.json în {WOW} (setează WOWISH_DATA_DIR sau --char)")
 
     def ts(p: str) -> str:
-        d = json.loads(_read(p))
+        d = json.loads(Path(p).read_text(encoding="utf-8"))
         return (d.get("agent_export") or {}).get("timestamp") or d.get("generated_at") or ""
     return max(cands, key=ts)
 
 
 def run(char_path: str, items_path: str, use_questie: bool = True) -> dict[str, Any]:
-    char = json.loads(_read(char_path))
+    char = json.loads(Path(char_path).read_text(encoding="utf-8"))
     ctx = Ctx(char=char, char_path=char_path, items_path=items_path, items=load_items(items_path),
               questie=use_questie and qdb.available())
     sugg: list[Suggestion] = []

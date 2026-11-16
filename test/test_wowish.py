@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+from pathlib import Path
 import os
 import py_compile
 import re
@@ -24,9 +25,6 @@ import questie_local as qdb  # noqa: E402
 import wowish_engine as eng  # noqa: E402
 from lua_sv import parse_saved_variables  # noqa: E402
 
-def _read(path: str, encoding: str = "utf-8") -> str:
-    with open(path, encoding=encoding) as fh:
-        return fh.read()
 
 
 LUA_CHECK = os.path.join(WOW, "test", "lua_check.py")
@@ -36,7 +34,7 @@ REAL = eng.pick_char(None)
 
 def fake_char(tmp: str) -> str:
     """Level 25, still on Sharp Arrow, 1 unspent talent point, bags almost full."""
-    d = json.loads(_read(REAL))
+    d = json.loads(Path(REAL).read_text(encoding="utf-8"))
     d = copy.deepcopy(d)
     d["character"]["level"] = 25
     d["talents"]["unspent_points"] = 1
@@ -129,7 +127,7 @@ class TestEngineFake(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             p = fake_char(tmp)
             horde = next(s for s in eng.run(p, ITEMS)["all"] if s["rule"] == "d_ammo")
-            d = json.loads(_read(p))
+            d = json.loads(Path(p).read_text(encoding="utf-8"))
             d["character"]["faction"] = "Alliance"
             with open(p, "w", encoding="utf-8") as fh:
                 json.dump(d, fh)
@@ -143,7 +141,7 @@ class TestEngineFake(unittest.TestCase):
         """Gun equipped + old arrows listed first in bags: advice must be Solid Shot, not Razor Arrow."""
         with tempfile.TemporaryDirectory() as tmp:
             p = fake_char(tmp)
-            d = json.loads(_read(p))
+            d = json.loads(Path(p).read_text(encoding="utf-8"))
             d["equipment"]["ranged"]["name"] = "Hunting Rifle"
             items = d["bags"][0].setdefault("items", [])
             items[:] = [i for i in items if i["id"] not in (3030, 3033)]
@@ -185,14 +183,14 @@ class TestGenAndLua(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
 
     def test_toc(self) -> None:
-        toc = _read(os.path.join(ROOT, "addon", "Wowish", "Wowish.toc"))
+        toc = Path(os.path.join(ROOT, "addon", "Wowish", "Wowish.toc")).read_text(encoding="utf-8")
         self.assertIn("## Interface: 16001", toc)
         self.assertIn("## OptionalDeps: TomTom", toc)
         files = [l for l in toc.splitlines() if l and not l.startswith("#")]
         self.assertEqual(files, ["Wowish_Data.lua", "Wowish.lua"])
 
     def test_addon_guards(self) -> None:
-        src = _read(os.path.join(ROOT, "addon", "Wowish", "Wowish.lua"))
+        src = Path(os.path.join(ROOT, "addon", "Wowish", "Wowish.lua")).read_text(encoding="utf-8")
         for needle in ("InCombatLockdown", "UnitAffectingCombat", "pcall", "PLAYER_LOGIN",
                        "TomTom:AddWaypoint", "TomTom:RemoveWaypoint", 'from = "Wowish"', "persistent = false"):
             self.assertIn(needle, src)

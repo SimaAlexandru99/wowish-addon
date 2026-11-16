@@ -17,14 +17,12 @@ from __future__ import annotations
 
 import base64
 import os
+from pathlib import Path
 import re
 import struct
 from functools import lru_cache
 from typing import Any
 
-def _read(path: str, encoding: str = "utf-8") -> str:
-    with open(path, encoding=encoding) as fh:
-        return fh.read()
 
 
 ADDONS = os.environ.get("WOWISH_ADDONS_DIR",
@@ -33,6 +31,7 @@ QDB_TOC = os.path.join(ADDONS, "QuestieDB", "QuestieDB_Forever.toc")
 AREA_MAP = os.path.join(ADDONS, "QuestieDB", "support", "Forever", "Zones", "areaIdToUiMapId.lua")
 
 QUEST_NAME, QUEST_FINISHED_BY, QUEST_REQ_LEVEL, QUEST_LEVEL, QUEST_STARTED_BY = 1, 3, 4, 5, 2
+QUEST_PRE_GROUP, QUEST_PRE_SINGLE = 12, 13
 OBJ_NAME, OBJ_SPAWNS = 1, 4
 NPC_NAME, NPC_SPAWNS, NPC_ZONE, NPC_FRIENDLY, NPC_SUBNAME = 1, 7, 9, 13, 14
 
@@ -215,7 +214,7 @@ def npc_info(nid: int) -> dict[str, Any] | None:
 
 @lru_cache(maxsize=1)
 def area_to_uimap() -> dict[int, int]:
-    txt = _read(AREA_MAP, encoding="utf-8")
+    txt = Path(AREA_MAP).read_text(encoding="utf-8")
     base_start = txt.index("ZoneDB.private.areaIdToUiMapId =")
     override, base = txt[:base_start], txt[base_start:]
     pat = re.compile(r"\[(\d+)\]\s*=\s*(\d+)")
@@ -228,7 +227,7 @@ def area_to_uimap() -> dict[int, int]:
 def uimap_names() -> dict[int, str]:
     """uiMapId -> zone name, from the comments in uiMapIdToAreaId.lua (54 direct zones)."""
     path = os.path.join(os.path.dirname(AREA_MAP), "uiMapIdToAreaId.lua")
-    txt = _read(path, encoding="utf-8")
+    txt = Path(path).read_text(encoding="utf-8")
     return {int(m): n.strip() for m, n in re.findall(r"\[(\d+)\]\s*=\s*\d+,\s*--\s*(.+)", txt)}
 
 
