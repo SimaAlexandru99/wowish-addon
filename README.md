@@ -5,13 +5,14 @@ pune waypoint în TomTom. Design: `DESIGN.md`.
 
 ## Rulare
 ```bash
-cd ~/.hermes/workspace/wowish
-python3 ../wow/wow_export.py            # opțional: char.json proaspăt din SavedVariables
+cd ~/projects/wowish
+export WOWISH_DATA_DIR=~/.hermes/workspace/wow   # implicit; date private ale jucătorului
+python3 "$WOWISH_DATA_DIR/wow_export.py"     # opțional: char.json proaspăt din SavedVariables
 python3 wowish_engine.py                # -> data/suggestions.json (top 5 + toate sfaturile)
 python3 gen_data.py                     # -> addon/Wowish/Wowish_Data.lua
-python3 -m unittest discover -s test -v # teste
+python3 test/test_wowish.py             # teste
 ```
-Opțiuni engine: `--char PATH` (implicit: cel mai nou dintre `wow/char.json` și `wow/char_msi.json`
+Opțiuni engine: `--char PATH` (implicit: cel mai nou dintre `$WOWISH_DATA_DIR/char.json` și `char_msi.json`
 după `agent_export.timestamp`), `--items PATH`, `--out PATH`, `--no-questie` (fără coordonate).
 `python3 questie_local.py quest=874 npc=3388` = lookup manual în QuestieDB local.
 
@@ -33,7 +34,7 @@ după `agent_export.timestamp`), `--items PATH`, `--out PATH`, `--no-questie` (f
 ## Limitări
 - Prototip. Datele sunt generate în afara jocului; sfaturile sunt cât de vechi e ultimul export (`/reload`/logout).
 - **Addonul nu a rulat în joc.** Nu există interpretor Lua instalat: Lua e verificat doar structural
-  (`wow/test/lua_check.py`) și prin parsarea datelor generate cu `wow/lua_sv.py`.
+  (`$WOWISH_DATA_DIR/test/lua_check.py`) și prin parsarea datelor generate cu `$WOWISH_DATA_DIR/lua_sv.py`.
 - Template-urile UI (`BasicFrameTemplateWithInset`, `UIParent`) sunt cele folosite de HuntersHandbook pe Forever;
   API TomTom verificat în sursa TomTom v4.4.1 instalată (`core/waypoints.lua`), nu în joc.
 - Coordonatele vin din QuestieDB local; nu sunt verificate în joc. Sanity check: NPC-urile din Crossroads
