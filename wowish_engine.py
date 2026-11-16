@@ -304,7 +304,13 @@ def r_ammo(ctx: Ctx) -> list[Suggestion]:
             old[i["id"]] = old.get(i["id"], 0) + int(i.get("count") or 1)
     if not old:
         return []
-    kind = OLD_AMMO[next(iter(old))][1]
+    # ammo type follows the equipped weapon (bow/crossbow -> arrows, gun -> bullets), not bag order
+    eq_name = ((ctx.char.get("equipment") or {}).get("ranged") or {}).get("name") or ""
+    kind = (("arrow" if any(w in eq_name for w in BOW_WORDS) else "bullet") if eq_name
+            else OLD_AMMO[next(iter(old))][1])
+    old = {k: v for k, v in old.items() if OLD_AMMO[k][1] == kind}
+    if not old:
+        return []
     nid, nname, nlvl = AMMO_UPGRADE[kind]
     have_new = any(i["id"] == nid for i in all_items(ctx))
     if have_new:

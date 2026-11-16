@@ -118,6 +118,26 @@ class TestEngineFake(unittest.TestCase):
         for s in res["all"]:
             check_wp(self, s)
 
+    def test_level25_gun_picks_bullets(self) -> None:
+        """Gun equipped + old arrows listed first in bags: advice must be Solid Shot, not Razor Arrow."""
+        with tempfile.TemporaryDirectory() as tmp:
+            p = fake_char(tmp)
+            d = json.loads(_read(p))
+            d["equipment"]["ranged"]["name"] = "Hunting Rifle"
+            items = d["bags"][0].setdefault("items", [])
+            items[:] = [i for i in items if i["id"] not in (3030, 3033)]
+            items.insert(0, {"id": 2512, "name": "Rough Arrow", "count": 200})
+            items.append({"id": 2519, "name": "Heavy Shot", "count": 100})
+            with open(p, "w", encoding="utf-8") as fh:
+                json.dump(d, fh)
+            res = eng.run(p, ITEMS)
+        ids = [s["id"] for s in res["all"]]
+        self.assertIn("ammo-3033", ids)
+        self.assertNotIn("ammo-3030", ids)
+        ammo = next(s for s in res["all"] if s["id"] == "ammo-3033")
+        self.assertIn("Heavy Shot", ammo["what"])
+        self.assertNotIn("Arrow", ammo["what"])
+
 
 class TestGenAndLua(unittest.TestCase):
     def test_roundtrip_and_structure(self) -> None:
