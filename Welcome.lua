@@ -41,7 +41,7 @@ local function build()
   welcome = CreateFrame("Frame", "WowishWelcomeFrame", UIParent, "ButtonFrameTemplate")
   if ButtonFrameTemplate_HidePortrait then ButtonFrameTemplate_HidePortrait(welcome) end
   if ButtonFrameTemplate_HideButtonBar then ButtonFrameTemplate_HideButtonBar(welcome) end
-  welcome:SetSize(WIDTH, 380)
+  welcome:SetSize(WIDTH, 432)
   welcome:SetPoint("CENTER")
   welcome:SetFrameStrata("DIALOG")
   welcome:SetClampedToScreen(true)
@@ -64,6 +64,14 @@ local function build()
       ns.OnLocaleChanged()
     end),
     checkbox(-296, function() return ns.db.loginLine end, function(on) ns.db.loginLine = on end),
+    checkbox(-322, function() return ns.db.minimapButton end, function(on)
+      ns.db.minimapButton = on
+      ns.UpdateMinimapButton()
+    end),
+    checkbox(-348, function() return ns.db.nextBar end, function(on)
+      ns.db.nextBar = on
+      ns.UpdateNextBar()
+    end),
   }
 
   closeButton = CreateFrame("Button", nil, welcome, "UIPanelButtonTemplate")
@@ -92,6 +100,8 @@ function ns.FillWelcome()
   setupTitle:SetText(L["Quick setup"])
   checks[1].label:SetText(L["Romanian language (Romana)"])
   checks[2].label:SetText(L["Show a one-line summary in chat when I log in"])
+  checks[3].label:SetText(L["Show the minimap button"])
+  checks[4].label:SetText(L["Show the next tip under the minimap"])
   for _, cb in ipairs(checks) do cb:SetChecked(cb.get() and true or false) end
   welcome.foot:SetText(L["Reopen anytime: /wowish welcome"])
   closeButton:SetText(L["Close"])

@@ -12,6 +12,8 @@ client events ──► Core.lua: throttled (1 s), never in combat ──► rul
          Questie.lua ── optional ──► LibQuestieDB (QuestieDB addon, contract 4): turn-in NPC, ammo vendors
          Waypoint.lua: TomTom ► native user waypoint (C_Map + C_SuperTrack) ► coordinates in chat
          Welcome.lua (first login), SettingsPanel.lua (Options > AddOns > Wowish), Locale.lua (English / Romanian)
+         Access: MinimapButton.lua (own button, badge = tip count), NextBar.lua (#1 tip line, off by default),
+         Bindings.xml (toggle key), Addon Compartment; all go through ns.NotifyChanged()
 ```
 
 ## Rule contract

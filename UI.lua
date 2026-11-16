@@ -5,7 +5,8 @@
 local _, ns = ...
 local L = ns.L
 
-local WIDTH, HEIGHT, GAP = 460, 440, 6
+local WIDTH, GAP = 460, 6
+local MIN_HEIGHT, MAX_HEIGHT, CHROME = 230, 560, 92 -- the window grows with its cards; title+footer = CHROME
 local ICONS = {
   quest = "Interface\\GossipFrame\\ActiveQuestIcon",
   talent = "Interface\\Icons\\INV_Misc_Book_11",
@@ -76,6 +77,8 @@ local function newCard(i)
   c.why = c:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
   c.why:SetJustifyH("LEFT")
   c.why:SetPoint("TOPLEFT", c.what, "BOTTOMLEFT", 0, -3)
+  c:EnableMouse(true)
+  c:SetScript("OnLeave", function() GameTooltip:Hide() end)
   cards[i] = c
   return c
 end
@@ -86,13 +89,20 @@ local function fillCard(c, i, s)
   c.what:SetWidth(textWidth)
   c.why:SetWidth(textWidth)
   c.go:SetText(L["Waypoint"])
-  c.what:SetText(s.what)
+  c.what:SetText(string.format("|cffffd100%d.|r %s", i, s.what)) -- same number as /wowish go N
   c.why:SetText(s.why or "")
+  if i == 1 then c:SetBackdropBorderColor(1, 0.82, 0) else c:SetBackdropBorderColor(0.4, 0.4, 0.4) end
+  c:SetScript("OnEnter", function(self) -- full text: the card shortens long lists
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:AddLine(s.what, 1, 1, 1, true)
+    for _, line in ipairs(s.details or {}) do GameTooltip:AddLine(line, 0.8, 0.8, 0.8, true) end
+    GameTooltip:Show()
+  end)
   c.go:SetShown(s.waypoint ~= nil)
   c.go:SetScript("OnClick", function() ns.Go(i) end)
   c.hide:SetScript("OnClick", function()
     ns.dismissed[s.id] = s.what
-    ns.Render()
+    ns.NotifyChanged() -- window, minimap badge and next-tip bar follow
   end)
   local h = math.max(44, c.what:GetStringHeight() + c.why:GetStringHeight() + 22)
   c:SetHeight(h)
@@ -104,7 +114,7 @@ local function build()
   frame = CreateFrame("Frame", "WowishFrame", UIParent, "ButtonFrameTemplate")
   if ButtonFrameTemplate_HidePortrait then ButtonFrameTemplate_HidePortrait(frame) end
   if ButtonFrameTemplate_HideButtonBar then ButtonFrameTemplate_HideButtonBar(frame) end
-  frame:SetSize(WIDTH, HEIGHT)
+  frame:SetSize(WIDTH, MIN_HEIGHT)
   frame:SetFrameStrata("DIALOG")
   frame:SetClampedToScreen(true)
   frame:SetMovable(true)
@@ -171,6 +181,7 @@ function ns.Render()
   for i = #list + 1, #cards do cards[i]:Hide() end
   empty:SetShown(#list == 0)
   content:SetHeight(math.max(y, 1))
+  frame:SetHeight(math.min(MAX_HEIGHT, math.max(MIN_HEIGHT, y + CHROME))) -- scrolls only past MAX_HEIGHT
 end
 ns.OnSuggestionsUpdated(function() ns.Render() end)
 
@@ -230,10 +241,12 @@ SlashCmdList.WOWISH = function(msg)
   if not ok then ns.Say("error: " .. tostring(err)) end
 end
 
--- Addon Compartment (TOC: ## AddonCompartmentFunc). The client calls this global by name.
+-- Addon Compartment (TOC: ## AddonCompartmentFunc) and the key binding (Bindings.xml) call this global.
 function Wowish_OnAddonCompartmentClick()
   ns.Toggle()
 end
+BINDING_HEADER_WOWISH = "Wowish"
+BINDING_NAME_WOWISH_TOGGLE = L["Open or close Wowish"]
 
 -- Login line: once, after the first evaluation that follows login.
 local loginPending = false

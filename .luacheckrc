@@ -3,7 +3,8 @@ max_line_length = 120
 exclude_files = { "addon", ".luarocks", "lua_modules", ".release" }
 
 -- Globals the addon defines (SavedVariables, slash command glue).
-globals = { "WowishDB", "SLASH_WOWISH1", "SlashCmdList", "UISpecialFrames", "Wowish_OnAddonCompartmentClick" }
+globals = { "WowishDB", "SLASH_WOWISH1", "SlashCmdList", "UISpecialFrames", "Wowish_OnAddonCompartmentClick",
+  "BINDING_HEADER_WOWISH", "BINDING_NAME_WOWISH_TOGGLE" }
 
 -- WoW client API (Mainline family / Forever) the addon reads. Extend when a new call is added.
 read_globals = {
@@ -11,7 +12,7 @@ read_globals = {
   "UnitLevel", "UnitXP", "UnitXPMax", "C_QuestLog", "C_ClassTalents", "C_Container",
   "C_Map", "C_SuperTrack", "UiMapPoint",
   "UnitClass", "UnitRace", "C_SpellBook", "C_Spell", "IsSpellKnown", "IsPlayerSpell", "UnitFactionGroup", "GetInventoryItemID", "INVSLOT_RANGED", "C_Item", "Enum",
-  "DEFAULT_CHAT_FRAME", "UIParent", "TomTom", "time", "strtrim", "geterrorhandler",
+  "DEFAULT_CHAT_FRAME", "UIParent", "TomTom", "time", "strtrim", "geterrorhandler", "Minimap", "GameTooltip", "GetCursorPosition",
   "ButtonFrameTemplate_HidePortrait", "ButtonFrameTemplate_HideButtonBar",
   "Settings", "CreateSettingsButtonInitializer", "MinimalSliderWithSteppersMixin", "C_SettingsUtil",
   "securecallfunction",

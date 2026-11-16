@@ -55,10 +55,11 @@ ns.RegisterRule({
   evaluate = function()
     local due = ns.TrainerSpellsDue()
     if #due == 0 then return {} end
-    local names = {}
-    for i = 1, math.min(#due, 4) do names[i] = spellName(due[i]) end
+    local names, all = {}, {}
+    for i, s in ipairs(due) do all[i] = spellName(s) end
+    for i = 1, math.min(#due, 4) do names[i] = all[i] end
     return { {
-      id = "trainer", kind = "trainer", priority = 80,
+      id = "trainer", kind = "trainer", priority = 80, details = all,
       what = string.format(L["Visit your class trainer: %s (%s)."], ns.Count(#due, "new spell"),
         table.concat(names, ", ") .. (#due > 4 and ", ..." or "")),
       why = L["New ranks are stronger versions of spells you already use, and trainers teach them for a small fee."],

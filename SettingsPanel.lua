@@ -34,6 +34,14 @@ function ns.RegisterSettings()
   end, L["Labels in this settings page change after /reload."])
   checkbox("loginLine", L["One-line summary in chat at login"],
     function() return ns.db.loginLine end, function(on) ns.db.loginLine = on end)
+  checkbox("minimapButton", L["Show the minimap button"], function() return ns.db.minimapButton end, function(on)
+    ns.db.minimapButton = on
+    ns.UpdateMinimapButton()
+  end)
+  checkbox("nextBar", L["Show the next tip under the minimap"], function() return ns.db.nextBar end, function(on)
+    ns.db.nextBar = on
+    ns.UpdateNextBar()
+  end)
 
   local scale = Settings.RegisterProxySetting(category, "Wowish_scale", Settings.VarType.Number or "number",
     L["Window scale"], 1, function() return ns.db.scale end, function(v)

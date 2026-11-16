@@ -44,6 +44,12 @@ function ns.ReadQuestLog()
   return out
 end
 
+local function allTitles(quests)
+  local out = {}
+  for i, q in ipairs(quests) do out[i] = q.title end
+  return out
+end
+
 local function titles(quests, max)
   local names = {}
   for i = 1, math.min(#quests, max) do names[i] = quests[i].title end
@@ -84,7 +90,7 @@ ns.RegisterRule({
       local quests = {}
       for i, e in ipairs(list) do quests[i] = e.quest end
       local first = list[1]
-      local s = { id = "turnin:" .. tostring(key), kind = "quest",
+      local s = { id = "turnin:" .. tostring(key), kind = "quest", details = allTitles(quests),
         why = L["Completed quests give their XP only when you hand them in."] }
       if not first.place then
         s.priority = 70
@@ -166,7 +172,7 @@ ns.RegisterRule({
     local xp = xpMax > 0 and string.format(L[" You are at %d%% of level %d."],
       math.floor(UnitXP("player") / xpMax * 100), lvl) or ""
     return { {
-      id = "zone:" .. best, kind = "zone", priority = 50,
+      id = "zone:" .. best, kind = "zone", priority = 50, details = allTitles(quests),
       what = string.format(L["Keep questing in %s: %s at your level (%s)."],
         best, ns.Count(#quests, "open quest"), titles(quests, 3)),
       why = L["Most of your active objectives near your level are there, so the least travel per XP."] .. xp,

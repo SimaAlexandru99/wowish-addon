@@ -91,6 +91,10 @@ local RO = {
   ["Reset"] = "Reseteaza",
   ["Welcome screen"] = "Ecranul de bun venit",
   ["Show"] = "Arata",
+  ["Show the minimap button"] = "Arata butonul de langa minimap",
+  ["Show the next tip under the minimap"] = "Arata urmatorul sfat sub minimap",
+  ["Left-click: open. Right-click: settings. Drag: move."] = "Click stanga: deschide. Click dreapta: setari. Trage: muta.",
+  ["Open or close Wowish"] = "Deschide sau inchide Wowish",
   ["Labels in this settings page change after /reload."] = "Etichetele din pagina de setari se schimba dupa /reload.",
   ["Open Game Menu > Options > AddOns > Wowish."] = "Deschide Game Menu > Options > AddOns > Wowish.",
 }

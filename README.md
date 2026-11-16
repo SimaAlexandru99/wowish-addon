@@ -14,7 +14,10 @@ It never acts in combat, never presses a button or casts anything for you, and s
 click one. English and Romanian.
 
 ## Use
-- `/wowish` or the Addon Compartment (addon menu by the minimap): open/close the window.
+- The **minimap button** (left-click: window, right-click: settings, drag: move; the number is how many tips are
+  waiting), `/wowish`, the Addon Compartment, or a key you set in Key Bindings > AddOns: open/close the window.
+- Optional: a one-line bar under the minimap with the current #1 tip (Options > AddOns > Wowish).
+- Hover a card for its full text.
 - `/wowish go N`: waypoint to tip N. `/wowish clear`: remove it. `/wowish welcome`: the welcome screen.
 - Options > AddOns > Wowish: language, login line, window size, which tips to show.
 

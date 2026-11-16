@@ -16,6 +16,11 @@ function mock.reset()
   mock.chat = {}
   _G.DEFAULT_CHAT_FRAME = { AddMessage = function(_, msg) mock.chat[#mock.chat + 1] = msg end }
   _G.UIParent = mock.widget()
+  _G.Minimap = mock.widget({ width = 140 })
+  mock.tooltip = {}
+  _G.GameTooltip = mock.widget({ AddLine = function(_, text) mock.tooltip[#mock.tooltip + 1] = text end })
+  mock.cursor = { 0, 0 }
+  _G.GetCursorPosition = function() return mock.cursor[1], mock.cursor[2] end
   _G.UISpecialFrames = {}
   _G.SlashCmdList = {}
   _G.SLASH_WOWISH1 = nil
@@ -185,6 +190,9 @@ local WIDGET = {
   GetText = function(self) return self.text end,
   SetHeight = function(self, h) self.height = h end,
   GetHeight = function(self) return self.height or 0 end,
+  GetWidth = function(self) return rawget(self, "width") or 0 end,
+  GetCenter = function() return 0, 0 end,
+  GetEffectiveScale = function() return 1 end,
   SetScale = function(self, s) self.scale = s end,
   SetPoint = function(self, ...) self.point = { ... } end,
   GetPoint = function(self) return unpack(self.point or { "CENTER", nil, "CENTER", 0, 0 }) end,

@@ -16,6 +16,9 @@ local DEFAULTS = {
   locale = false,    -- false: follow the client locale
   loginLine = true,
   scale = 1,
+  minimapButton = true,
+  minimapAngle = 200, -- degrees around the minimap
+  nextBar = false,   -- one-line "next tip" bar under the minimap
   rules = {},        -- [ruleId] = false disables a rule
 }
 
@@ -99,8 +102,15 @@ function ns.Evaluate()
   end
   ns.suggestions = top
   ns.updatedAt = time()
-  for _, cb in ipairs(ns.callbacks) do xpcall(function() cb(top) end, report) end
+  ns.NotifyChanged()
   return top
+end
+
+-- Tell every listener (window, minimap button, next-tip bar, login line) the list changed; a failing one is
+-- reported and does not stop the others. Also used when the player hides a tip.
+function ns.NotifyChanged()
+  local top = ns.suggestions
+  for _, cb in ipairs(ns.callbacks) do xpcall(function() cb(top) end, report) end
 end
 
 local pending = false
