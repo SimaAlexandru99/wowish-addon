@@ -159,6 +159,19 @@ describe("waypoints", function()
     assert.is_nil(mock.waypoint)
   end)
 
+  it("does not clear a pin the player placed after ours", function()
+    assert.equal("native", ns.SetWaypoint(place, "T"))
+    mock.waypoint = { map = 1440, x = 0.1, y = 0.1 } -- player moved the pin
+    assert.is_false(ns.ClearWaypoint())
+    assert.same({ map = 1440, x = 0.1, y = 0.1 }, mock.waypoint)
+  end)
+
+  it("falls back to the native pin when TomTom refuses", function()
+    _G.TomTom = { AddWaypoint = function() return nil end, RemoveWaypoint = function() end }
+    assert.equal("native", ns.SetWaypoint(place, "T"))
+    assert.same({ map = 1413, x = 0.5, y = 0.25 }, mock.waypoint)
+  end)
+
   it("does not clear a waypoint the player set", function()
     mock.waypoint = { map = 1, x = 0, y = 0 }
     assert.is_false(ns.ClearWaypoint())

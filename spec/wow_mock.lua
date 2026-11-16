@@ -121,6 +121,10 @@ function mapAPI()
     CanSetUserWaypointOnMap = function() return mock.canWaypoint end,
     SetUserWaypoint = function(point) mock.waypoint = point end,
     ClearUserWaypoint = function() mock.waypoint = nil end,
+    GetUserWaypoint = function()
+      local w = mock.waypoint
+      if w then return { uiMapID = w.map, position = { GetXY = function() return w.x, w.y end } } end
+    end,
   }
   _G.UiMapPoint = { CreateFromCoordinates = function(map, x, y) return { map = map, x = x, y = y } end }
   _G.C_SuperTrack = { SetSuperTrackedUserWaypoint = function(on) mock.superTracked = on end }
