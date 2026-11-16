@@ -135,11 +135,17 @@ def _get(key: str) -> str | None:
     return v
 
 
+@lru_cache(maxsize=None)
+def _row(prefix: str, eid: int) -> Any:
+    """Decoded scalar row, cached: npc_info alone reads 5 fields from it. Callers must not mutate it."""
+    raw = _get(f"X-{prefix}-{eid}-S")
+    return None if raw is None else decode(raw)
+
+
 def _field(prefix: str, eid: int, field: int) -> Any:
-    row_raw = _get(f"X-{prefix}-{eid}-S")
-    if row_raw is None:
+    row = _row(prefix, eid)
+    if row is None:
         return None
-    row = decode(row_raw)
     if field in row:
         return row[field]
     raw = _get(f"X-{prefix}-{eid}-{field}")
@@ -252,12 +258,12 @@ def npc_waypoint(nid: int, kind: str = "npc") -> dict[str, Any] | None:
 
 
 def find_npcs_by_subname(sub: str) -> list[dict[str, Any]]:
-    """Linear scan of NPC scalar rows (slow-ish, ~1-2s). subName lives in the scalar row."""
+    """Linear scan of all NPC scalar rows; subName lives in the scalar row."""
     res = []
     for k in _store():
         if k.startswith("X-Npc-") and k.endswith("-S"):
             nid = int(k[6:-2])
-            row = decode(_store()[k])
+            row = _row("Npc", nid)
             if isinstance(row, dict) and row.get(NPC_SUBNAME) == sub:
                 res.append(nid)
     return [i for i in (npc_info(n) for n in res) if i]

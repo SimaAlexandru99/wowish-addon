@@ -129,16 +129,7 @@ def load_items(path: str) -> list[dict[str, Any]]:
         slot, name, iid, lvl, stats, src, rate, link, date, status = (c.strip() for c in cols[:10])
         m = re.search(r"([\d.]+) DPS", stats)
         qm = re.search(r"quest=(\d+)", link)
-        if rate == "quest":
-            access = "quest"
-        elif rate == "vendor":
-            access = "vendor"
-        elif rate == "craft":
-            access = "craft"
-        elif rate.endswith("%"):
-            access = "drop"
-        else:
-            access = "unknown"
+        access = rate if rate in ("quest", "vendor", "craft") else "drop" if rate.endswith("%") else "unknown"
         rows.append({
             "slot": slot, "name": re.sub(r"\s*\(.*?\)$", "", name), "id": int(iid),
             "level": int(lvl) if lvl.isdigit() else 99, "dps": float(m.group(1)) if m else None,
