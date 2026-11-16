@@ -22,7 +22,9 @@ client events ──► Core.lua: throttled (1 s), never in combat ──► rul
 `{ id, kind, priority 0-100, what, why, waypoint?, details?, action? }`. Core sorts by priority, applies `maxInTop`, keeps 5,
 isolates a failing rule with `xpcall` and hands its error to the client error handler (BugSack), and skips rules
 the player turned off (`WowishDB.rules[id] == false`). Tips may add `details` (full list for the card tooltip) and
-`action` (`{ open = "talents" | "spellbook" | "bags" | "map", arg }`, a button that only opens that game window).
+`action` (`{ open = "map", arg }`, a button that only opens the world map) or `hint` (`"talents"` | `"spellbook"` |
+`"bags"`: names the player's own key). Never open the spellbook, talents or bags from addon code: it taints them
+and the game blocks action-bar and item buttons in combat.
 
 | rule | priority | source |
 |---|---|---|

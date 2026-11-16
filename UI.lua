@@ -41,27 +41,29 @@ end
 local frame, scroll, content, sub, empty, settingsButton
 local cards = {}
 
--- Open a game window for a tip. Only opens UI the player could open with a key; never acts in the game.
--- Several names because Forever ships Mainline's PlayerSpellsUtil but older helpers may also exist.
+-- Open a game window for a tip. Only the world map: opening the spellbook, talents or bags from addon code
+-- taints them, and the game then blocks their action-bar and item buttons in combat (seen in game:
+-- ADDON_ACTION_BLOCKED on MultiBarBottomLeftButton1:SetShown). Those tips name the player's own key instead.
 local PANELS = {
-  talents = function()
-    local U = PlayerSpellsUtil
-    if U and U.ToggleClassTalentFrame then U.ToggleClassTalentFrame() return true end
-    if ToggleTalentFrame then ToggleTalentFrame() return true end
-  end,
-  spellbook = function()
-    local U = PlayerSpellsUtil
-    if U and U.ToggleSpellBookFrame then U.ToggleSpellBookFrame() return true end
-    if ToggleSpellBook then ToggleSpellBook("spell") return true end
-  end,
-  bags = function()
-    if OpenAllBags then OpenAllBags() return true end
-  end,
   map = function(mapID)
     if OpenWorldMap then OpenWorldMap(mapID) return true end
   end,
 }
-local ACTION_LABEL = { talents = "Talents", spellbook = "Spellbook", bags = "Bags", map = "Map" }
+local ACTION_LABEL = { map = "Map" }
+
+-- "Press N to open your talents." from the player's own key binding (only reads settings).
+local HINTS = {
+  talents = { "TOGGLETALENTS", "Press %s to open your talents.", "Open your talents from the game menu." },
+  spellbook = { "TOGGLESPELLBOOK", "Press %s to open your spellbook.", "Open your spellbook from the game menu." },
+  bags = { "OPENALLBAGS", "Press %s to open your bags.", "Open your bags from the bag bar." },
+}
+function ns.KeyHint(kind)
+  local h = HINTS[kind]
+  if not h then return nil end
+  local key = GetBindingKey and GetBindingKey(h[1])
+  if key then return string.format(L[h[2]], (GetBindingText and GetBindingText(key)) or key) end
+  return L[h[3]]
+end
 
 function ns.OpenPanel(kind, arg)
   if ns.inCombat() then return false end
@@ -140,8 +142,9 @@ local function fillCard(c, i, s)
   c.go:SetText(action == "waypoint" and L["Take me there"] or L[ACTION_LABEL[action] or "Map"])
   c.what:SetText(string.format("|cffffd100%d.|r %s", i, s.what)) -- same number as /wowish go N
   local seconds = s.waypoint and ns.RouteSeconds and ns.RouteSeconds(s.waypoint)
+  local hint = s.hint and ns.KeyHint(s.hint)
   c.why:SetText((s.why or "") .. (seconds and string.format(L[" About %d min by the fastest route."],
-    math.max(1, math.floor(seconds / 60 + 0.5))) or ""))
+    math.max(1, math.floor(seconds / 60 + 0.5))) or "") .. (hint and (" |cffffd100" .. hint .. "|r") or ""))
   if i == 1 then c:SetBackdropBorderColor(1, 0.82, 0) else c:SetBackdropBorderColor(0.4, 0.4, 0.4) end
   c:SetScript("OnEnter", function(self) -- full text: the card shortens long lists
     c.hide:Show()

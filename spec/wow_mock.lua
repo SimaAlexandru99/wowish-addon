@@ -28,6 +28,9 @@ function mock.reset()
   }
   _G.OpenAllBags = function() table.insert(mock.opened, "bags") end
   _G.OpenWorldMap = function(map) table.insert(mock.opened, "map:" .. tostring(map)) end
+  mock.bindings = {}
+  _G.GetBindingKey = function(action) return mock.bindings[action] end
+  _G.GetBindingText = function(key) return key end
   _G.GetCursorPosition = function() return mock.cursor[1], mock.cursor[2] end
   _G.UISpecialFrames = {}
   _G.SlashCmdList = {}
