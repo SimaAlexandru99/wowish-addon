@@ -36,7 +36,10 @@ local RO = {
   ["bullets"] = "gloante",
   -- main window, chat
   ["Wowish - what to do now"] = "Wowish - ce fac acum",
-  ["Waypoint"] = "Waypoint",
+  ["Take me there"] = "Du-ma acolo",
+  ["route started with ShortestPathForever: %s."] = "ruta pornita cu ShortestPathForever: %s.",
+  [" About %d min by the fastest route."] = " Cam %d min pe drumul cel mai rapid.",
+  ["you have arrived: %s."] = "ai ajuns: %s.",
   ["Settings"] = "Setari",
   ["Nothing urgent right now."] = "Nimic urgent acum.",
   ["Tips appear here when something needs your attention."] =
@@ -71,6 +74,10 @@ local RO = {
   ["TomTom not found: waypoints use the game's own map pin."] =
     "TomTom lipseste: waypoint-urile folosesc pinul de harta al jocului.",
   ["Quick setup"] = "Setare rapida",
+  ["ShortestPathForever found: real routes on the map and minimap."] =
+    "ShortestPathForever gasit: rute reale pe harta si pe minimap.",
+  ["ShortestPathForever not found: a straight-line guide on the minimap. Install it for real routes."] =
+    "ShortestPathForever lipseste: un ghid in linie dreapta pe minimap. Instaleaza-l pentru rute reale.",
   ["Romanian language (Romana)"] = "Limba romana (Romana)",
   ["Show a one-line summary in chat when I log in"] = "Arata un rezumat de o linie in chat la login",
   ["Reopen anytime: /wowish welcome"] = "Redeschizi oricand: /wowish welcome",

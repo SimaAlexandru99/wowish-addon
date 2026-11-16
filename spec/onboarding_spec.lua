@@ -1,6 +1,6 @@
 local mock = require("spec.wow_mock")
 local FILES = { "Core.lua", "Locale.lua", "Questie.lua",
-  "Waypoint.lua", "RulesCommon.lua", "RulesHunter.lua",
+  "Waypoint.lua", "MinimapGuide.lua", "Navigation.lua", "RulesCommon.lua", "RulesHunter.lua",
   "UI.lua", "Welcome.lua", "SettingsPanel.lua" }
 local H, Q = mock.header, mock.quest
 
@@ -101,7 +101,9 @@ describe("welcome", function()
   it("reports helpers it finds", function()
     mock.questieDB({}, {})
     _G.TomTom = { AddWaypoint = function() end }
-    assert.matches("QuestieDB found.*TomTom found", ns.HelperStatus())
+    assert.matches("QuestieDB found.*TomTom found.*ShortestPathForever not found", ns.HelperStatus())
+    _G.ShortestPathForever = { API = { Navigate = function() end } }
+    assert.matches("ShortestPathForever found", ns.HelperStatus())
   end)
 
   it("switches the language from its checkbox, live", function()

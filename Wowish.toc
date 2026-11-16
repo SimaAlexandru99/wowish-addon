@@ -13,6 +13,8 @@ Core.lua
 Locale.lua
 Questie.lua
 Waypoint.lua
+MinimapGuide.lua
+Navigation.lua
 RulesCommon.lua
 RulesHunter.lua
 TrainerData.lua

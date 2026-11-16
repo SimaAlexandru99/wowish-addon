@@ -10,7 +10,8 @@ client events ──► Core.lua: throttled (1 s), never in combat ──► rul
                RulesCommon.lua (turn-ins, talents, bags, next zone), RulesHunter.lua (ammo), RulesTrainer.lua
                                                                   │
          Questie.lua ── optional ──► LibQuestieDB (QuestieDB addon, contract 4): turn-in NPC, ammo vendors
-         Waypoint.lua: TomTom ► native user waypoint (C_Map + C_SuperTrack) ► coordinates in chat
+         Navigation.lua "Take me there": ShortestPathForever.API route (owner "Wowish") ► else Waypoint.lua
+         (TomTom ► native pin ► chat) + MinimapGuide.lua (straight-line dots + edge arrow, honours rotateMinimap)
          Welcome.lua (first login), SettingsPanel.lua (Options > AddOns > Wowish), Locale.lua (English / Romanian)
          Access: MinimapButton.lua (own button, badge = tip count), NextBar.lua (#1 tip line, off by default),
          Bindings.xml (toggle key), Addon Compartment; all go through ns.NotifyChanged()

@@ -123,6 +123,17 @@ function mock.reset()
   mapAPI()
 end
 
+-- Kalimdor (1414) is WORLD yards wide; each zone is a square inside it: { left, top, size } in continent units.
+mock.WORLD = 20000
+mock.zones = { [1414] = { 0, 0, 1 }, [1413] = { 0.5, 0.4, 0.2 }, [1440] = { 0.3, 0.1, 0.2 },
+  [1456] = { 0.4, 0.6, 0.1 } }
+function mock.vec(x, y) return { x = x, y = y, GetXY = function(self) return self.x, self.y end } end
+function mock.toContinent(map, x, y)
+  local z = mock.zones[map]
+  if not z then return nil end
+  return z[1] + z[3] * x, z[2] + z[3] * y
+end
+
 -- Map / waypoint API. mock.playerMap/X/Y place the player; mock.waypoint records the native one.
 function mapAPI()
   mock.playerMap, mock.playerX, mock.playerY = 1413, 0.5, 0.5
@@ -130,9 +141,22 @@ function mapAPI()
   mock.waypoint, mock.superTracked, mock.canWaypoint = nil, false, true
   _G.C_Map = {
     GetBestMapForUnit = function() return mock.playerMap end,
-    GetPlayerMapPosition = function()
+    GetPlayerMapPosition = function(map)
       if not mock.playerX then return nil end
-      return { GetXY = function() return mock.playerX, mock.playerY end }
+      local x, y = mock.playerX, mock.playerY
+      if map == 1414 then x, y = mock.toContinent(mock.playerMap, x, y) end
+      return mock.vec(x, y)
+    end,
+    -- World positions as WoW stores them: world X runs north, world Y runs west (swapped against map axes).
+    GetWorldPosFromMapPos = function(map, v)
+      local x, y = v:GetXY()
+      local cx, cy = mock.toContinent(map, x, y)
+      if not cx then return nil end
+      return 0, mock.vec(-cy * mock.WORLD, -cx * mock.WORLD)
+    end,
+    GetMapPosFromWorldPos = function(_, w)
+      local wx, wy = w:GetXY()
+      return 1414, mock.vec(-wy / mock.WORLD, -wx / mock.WORLD)
     end,
     GetMapInfo = function(map)
       if map == 1414 then return { name = "Kalimdor", mapType = 2 } end
@@ -155,6 +179,12 @@ function mapAPI()
   _G.UiMapPoint = { CreateFromCoordinates = function(map, x, y) return { map = map, x = x, y = y } end }
   _G.C_SuperTrack = { SetSuperTrackedUserWaypoint = function(on) mock.superTracked = on end }
   _G.TomTom = nil
+  _G.ShortestPathForever = nil
+  _G.CreateVector2D = mock.vec
+  mock.indoors, mock.rotate, mock.facing = false, false, 0
+  _G.IsIndoors = function() return mock.indoors end
+  _G.C_CVar = { GetCVarBool = function(name) return name == "rotateMinimap" and mock.rotate end }
+  _G.GetPlayerFacing = function() return mock.facing end
 end
 
 -- LibQuestieDB stand-in. quests[id] = { npc = id } | { object = id }; npcs/objects[id] = { name, spawns }.
@@ -218,6 +248,7 @@ local WIDGET = {
   CreateFontString = function() return mock.widget() end,
   CreateTexture = function() return mock.widget() end,
   SetTexture = function(self, t) self.texture = t end,
+  SetRotation = function(self, r) self.rotation = r end,
   Click = function(self) if self.scripts.OnClick then self.scripts.OnClick(self) end end,
   SetChecked = function(self, on) self.checked = on end,
   SetTitle = function(self, t) self.title = t end,

@@ -1,5 +1,6 @@
 local mock = require("spec.wow_mock")
-local FILES = { "Core.lua", "Locale.lua", "Questie.lua", "Waypoint.lua", "UI.lua", "MinimapButton.lua", "NextBar.lua",
+local FILES = { "Core.lua", "Locale.lua", "Questie.lua", "Waypoint.lua", "MinimapGuide.lua",
+  "Navigation.lua", "UI.lua", "MinimapButton.lua", "NextBar.lua",
   "Welcome.lua", "SettingsPanel.lua" }
 
 local TIPS = {
@@ -170,7 +171,7 @@ describe("access and window layout", function()
     it("label each card with what its button opens", function()
       local labels = {}
       for _, c in ipairs(cards()) do labels[#labels + 1] = c.go.text end
-      assert.same({ "Talents", "Bags", "Spellbook", "Map", "Waypoint" }, labels)
+      assert.same({ "Talents", "Bags", "Spellbook", "Map", "Take me there" }, labels)
     end)
 
     it("open the matching game window and nothing else", function()

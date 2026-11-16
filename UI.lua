@@ -137,9 +137,11 @@ local function fillCard(c, i, s)
   local textWidth = (WIDTH - 50) - 52 - (action and 118 or 26)
   c.what:SetWidth(textWidth)
   c.why:SetWidth(textWidth)
-  c.go:SetText(action == "waypoint" and L["Waypoint"] or L[ACTION_LABEL[action] or "Map"])
+  c.go:SetText(action == "waypoint" and L["Take me there"] or L[ACTION_LABEL[action] or "Map"])
   c.what:SetText(string.format("|cffffd100%d.|r %s", i, s.what)) -- same number as /wowish go N
-  c.why:SetText(s.why or "")
+  local seconds = s.waypoint and ns.RouteSeconds and ns.RouteSeconds(s.waypoint)
+  c.why:SetText((s.why or "") .. (seconds and string.format(L[" About %d min by the fastest route."],
+    math.max(1, math.floor(seconds / 60 + 0.5))) or ""))
   if i == 1 then c:SetBackdropBorderColor(1, 0.82, 0) else c:SetBackdropBorderColor(0.4, 0.4, 0.4) end
   c:SetScript("OnEnter", function(self) -- full text: the card shortens long lists
     c.hide:Show()
@@ -259,9 +261,11 @@ function ns.Go(n)
   if not s then return ns.Say(string.format(L["there is no tip %s."], tostring(n))) end
   local w = s.waypoint
   if not w then return ns.Say(string.format(L["tip %d has no known place."], n)) end
-  local how = ns.SetWaypoint(w, w.title)
+  local how = ns.TakeMeThere(w, w.title)
   if how == "combat" then
     ns.Say(L["in combat: waypoints are paused."])
+  elseif how == "route" then
+    ns.Say(string.format(L["route started with ShortestPathForever: %s."], w.title))
   elseif how == "chat" then
     ns.Say(string.format(L["no waypoint addon or map pin available. Go to %s."], ns.FormatPlace(w)))
   else
@@ -277,7 +281,7 @@ local function onSlash(msg)
   elseif n then
     ns.Go(tonumber(n))
   elseif msg == "clear" then
-    ns.Say(ns.ClearWaypoint() and L["waypoint removed."] or L["no Wowish waypoint is set."])
+    ns.Say(ns.StopNavigation() and L["waypoint removed."] or L["no Wowish waypoint is set."])
   elseif msg == "welcome" and ns.ShowWelcome then
     ns.ShowWelcome()
   else
