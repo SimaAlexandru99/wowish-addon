@@ -81,18 +81,31 @@ local function vendors(itemID, faction)
   return out
 end
 
+-- QuestieDB data does not change during a session, so each answer (errors included, reported once) is kept.
+-- Callers must not modify the returned tables.
+local vendorCache, finisherCache = {}, {}
+
 function ns.ItemVendors(itemID, faction)
   if not ns.Questie() then return {} end
-  local ok, list = xpcall(function() return vendors(itemID, faction) end, ns.report)
-  return ok and list or {}
+  local key = itemID .. ":" .. faction
+  if not vendorCache[key] then
+    local ok, list = xpcall(function() return vendors(itemID, faction) end, ns.report)
+    vendorCache[key] = ok and list or {}
+  end
+  return vendorCache[key]
 end
 
 -- Where to hand in questID: { map = uiMapId, x, y (0..1), name } or nil, reason, name.
 function ns.QuestFinisher(questID)
   if not ns.Questie() then return nil, "noquestie" end
-  local ok, where, reason, name = xpcall(function() return finisher(questID) end, ns.report)
-  if not ok then return nil, "error" end -- reported; a QuestieDB change must not break the turn-in advice
-  return where, reason, name
+  local hit = finisherCache[questID]
+  if not hit then
+    local ok, where, reason, name = xpcall(function() return finisher(questID) end, ns.report)
+    -- a QuestieDB change must not break the turn-in advice; the error was reported
+    hit = ok and { where, reason, name } or { nil, "error" }
+    finisherCache[questID] = hit
+  end
+  return hit[1], hit[2], hit[3]
 end
 
 function ns.MapName(map)

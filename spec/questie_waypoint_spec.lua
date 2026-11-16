@@ -64,6 +64,32 @@ describe("QuestieDB integration", function()
     end
   end)
 
+  it("asks QuestieDB once per quest and per vendor item in a session", function()
+    mock.questieDB({ [10] = { npc = 3429 } },
+      { [3429] = { name = "Thork", friendly = "AH", spawns = { [17] = { { 51.9, 30.4 } } } } },
+      {}, true, { [3030] = { 3429 } })
+    local calls = { quest = 0, item = 0 }
+    local finishedBy, vendorsOf = _G.LibQuestieDB.Quest.finishedBy, _G.LibQuestieDB.Item.vendors
+    _G.LibQuestieDB.Quest.finishedBy = function(id) calls.quest = calls.quest + 1 return finishedBy(id) end
+    _G.LibQuestieDB.Item.vendors = function(id) calls.item = calls.item + 1 return vendorsOf(id) end
+    load()
+    for _ = 1, 3 do
+      assert.equal(1413, ns.QuestFinisher(10).map)
+      assert.equal(1, #ns.ItemVendors(3030, "Horde"))
+    end
+    assert.same({ quest = 1, item = 1 }, calls)
+    ns.ItemVendors(3030, "Alliance") -- other faction: its own answer
+    assert.equal(2, calls.item)
+  end)
+
+  it("reports a QuestieDB error once, not on every evaluation", function()
+    mock.questieDB({}, {})
+    _G.LibQuestieDB.Quest.finishedBy = function() error("schema changed") end
+    load()
+    for _ = 1, 3 do assert.equal("error", select(2, ns.QuestFinisher(1))) end
+    assert.equal(1, #mock.reported)
+  end)
+
   it("survives a QuestieDB that throws", function()
     mock.questieDB({}, {})
     _G.LibQuestieDB.Quest.finishedBy = function() error("schema changed") end
