@@ -1,7 +1,8 @@
 local mock = require("spec.wow_mock")
 local FILES = { "addon/Wowish/Core.lua", "addon/Wowish/Locale.lua", "addon/Wowish/Questie.lua",
   "addon/Wowish/Waypoint.lua", "addon/Wowish/RulesCommon.lua", "addon/Wowish/RulesHunter.lua",
-  "addon/Wowish/UI.lua" }
+  "addon/Wowish/UI.lua", "addon/Wowish/Welcome.lua",
+  "addon/Wowish/SettingsPanel.lua" }
 
 local function slash(msg) SlashCmdList.WOWISH(msg) end
 
@@ -141,7 +142,7 @@ describe("UI", function()
       ns.RegisterRule({ id = "t", evaluate = function() return { { id = "x", priority = 1, what = "Do X." } } end })
       mock.fire("PLAYER_LOGIN")
       mock.flush()
-      assert.equal("|cff33ff99Wowish|r: 1 tip(s). #1: Do X. (/wowish)", mock.lastChat())
+      assert.equal("|cff33ff99Wowish|r: 1 tip. #1: Do X. (/wowish)", mock.lastChat())
       local n = #mock.chat
       ns.Evaluate()
       assert.equal(n, #mock.chat)

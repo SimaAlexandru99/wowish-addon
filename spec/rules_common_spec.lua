@@ -41,7 +41,7 @@ describe("common rules", function()
       mock.questLog = { H("The Barrens"), Q(1, "Open", 20), Q(2, "Done", 20, { complete = true }) }
       local top = only(ns, "turnin")
       assert.equal(1, #top)
-      assert.matches("Turn in 1 completed quest%(s%): Done%.", top[1].what)
+      assert.matches("Turn in 1 completed quest: Done%.", top[1].what)
       mock.questLog = { H("The Barrens"), Q(1, "Open", 20) }
       assert.equal(0, #only(ns, "turnin"))
     end)
@@ -77,7 +77,7 @@ describe("common rules", function()
         [5] = { slots = 30, free = 30 },               -- reagent bag: never read
       }
       local top = only(ns, "bags")
-      assert.matches("4 free slot%(s%) of 26", top[1].what)
+      assert.matches("4 free slots of 26", top[1].what)
       mock.bags[0].free = 3
       assert.equal(0, #only(ns, "bags"))
     end)

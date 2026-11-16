@@ -36,7 +36,7 @@ function ns.AgeText(t)
   return string.format(L["updated %d min ago"], math.floor(s / 60))
 end
 
-local frame, content, sub, empty
+local frame, content, sub, empty, hint, settingsButton
 local cards = {}
 
 local function savePosition()
@@ -69,7 +69,6 @@ local function newCard(i)
   c.go = CreateFrame("Button", nil, c, "UIPanelButtonTemplate")
   c.go:SetSize(84, 20)
   c.go:SetPoint("TOPRIGHT", c.hide, "TOPLEFT", -2, -1)
-  c.go:SetText(L["Waypoint"])
   c.what = c:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   c.what:SetJustifyH("LEFT")
   c.what:SetPoint("TOPLEFT", c.icon, "TOPRIGHT", 8, 0)
@@ -85,6 +84,7 @@ local function fillCard(c, i, s)
   local textWidth = (WIDTH - 50) - 52 - (s.waypoint and 112 or 26)
   c.what:SetWidth(textWidth)
   c.why:SetWidth(textWidth)
+  c.go:SetText(L["Waypoint"])
   c.what:SetText(s.what)
   c.why:SetText(s.why or "")
   c.go:SetShown(s.waypoint ~= nil)
@@ -114,7 +114,6 @@ local function build()
     f:StopMovingOrSizing()
     savePosition()
   end)
-  if frame.SetTitle then frame:SetTitle(L["Wowish - what to do now"]) end
   table.insert(UISpecialFrames, "WowishFrame") -- Escape closes it
 
   sub = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
@@ -129,22 +128,30 @@ local function build()
   empty = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   empty:SetPoint("TOP", 0, -40)
   empty:SetWidth(WIDTH - 80)
-  empty:SetText(L["Nothing urgent right now."] .. "\n\n|cffaaaaaa" ..
-    L["Tips appear here when something needs your attention."] .. "|r")
 
-  local hint = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+  hint = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
   hint:SetPoint("BOTTOMLEFT", 16, 14)
-  hint:SetText(L["Hidden tips come back when things change."])
   if ns.OpenSettings then
-    local settings = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-    settings:SetSize(90, 22)
-    settings:SetPoint("BOTTOMRIGHT", -12, 8)
-    settings:SetText(L["Settings"])
-    settings:SetScript("OnClick", function() ns.OpenSettings() end)
+    settingsButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+    settingsButton:SetSize(90, 22)
+    settingsButton:SetPoint("BOTTOMRIGHT", -12, 8)
+    settingsButton:SetScript("OnClick", function() ns.OpenSettings() end)
   end
+  ns.RefreshTexts()
   ns.ApplyLayout()
   frame:Hide()
   return frame
+end
+
+-- Static labels; called again when the language changes.
+function ns.RefreshTexts()
+  if not frame then return end
+  if frame.SetTitle then frame:SetTitle(L["Wowish - what to do now"]) end
+  empty:SetText(L["Nothing urgent right now."] .. "\n\n|cffaaaaaa" ..
+    L["Tips appear here when something needs your attention."] .. "|r")
+  hint:SetText(L["Hidden tips come back when things change."])
+  if settingsButton then settingsButton:SetText(L["Settings"]) end
+  ns.Render()
 end
 
 function ns.Render()
@@ -235,7 +242,7 @@ ns.OnSuggestionsUpdated(function(top)
   if #top == 0 then
     ns.Say(L["nothing urgent right now. (/wowish)"])
   else
-    ns.Say(string.format(L["%d tip(s). #1: %s (/wowish)"], #top, top[1].what))
+    ns.Say(string.format(L["%s. #1: %s (/wowish)"], ns.Count(#top, "tip"), top[1].what))
   end
 end)
 

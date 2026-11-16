@@ -27,6 +27,27 @@ function mock.reset()
   _G.time = function() return mock.now end
   _G.strtrim = function(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
   _G.UnitName = function() return "Tester" end
+
+  -- Settings panel: mock.settings[variable] = { name, get, set }, mock.buttons[name] = onClick.
+  mock.settings, mock.buttons, mock.openedCategory, mock.registeredCategory = {}, {}, nil, nil
+  local category = { GetID = function() return 4242 end }
+  _G.Settings = {
+    VarType = { Boolean = "boolean", Number = "number" },
+    RegisterVerticalLayoutCategory = function() return category end,
+    RegisterProxySetting = function(_, variable, _, name, _, get, set)
+      mock.settings[variable] = { name = name, get = get, set = set }
+      return mock.settings[variable]
+    end,
+    CreateCheckboxInitializer = function(setting) return setting end,
+    CreateSliderOptions = function() return { SetLabelFormatter = function() end } end,
+    CreateSliderInitializer = function(setting) return setting end,
+    RegisterInitializer = function() end,
+    RegisterAddOnCategory = function(c) mock.registeredCategory = c end,
+  }
+  _G.CreateSettingsButtonInitializer = function(name, _, onClick) mock.buttons[name] = onClick end
+  _G.MinimalSliderWithSteppersMixin = { Label = { Right = 1 } }
+  _G.C_SettingsUtil = { OpenSettingsPanel = function(id) mock.openedCategory = id end }
+  _G.securecallfunction = function(fn, ...) return fn(...) end
   _G.C_Timer = { After = function(_, fn) mock.timers[#mock.timers + 1] = fn end }
   _G.InCombatLockdown = function() return mock.combat end
   _G.UnitAffectingCombat = function() return mock.combat end
@@ -161,6 +182,9 @@ local WIDGET = {
   CreateTexture = function() return mock.widget() end,
   SetTexture = function(self, t) self.texture = t end,
   Click = function(self) if self.scripts.OnClick then self.scripts.OnClick(self) end end,
+  SetChecked = function(self, on) self.checked = on end,
+  SetTitle = function(self, t) self.title = t end,
+  GetChecked = function(self) return self.checked end,
 }
 function mock.widget(fields)
   local w = { events = {}, scripts = {}, shown = true }

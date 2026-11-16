@@ -13,6 +13,10 @@ read_globals = {
   "UnitClass", "UnitFactionGroup", "GetInventoryItemID", "INVSLOT_RANGED", "C_Item", "Enum",
   "DEFAULT_CHAT_FRAME", "UIParent", "TomTom", "time", "strtrim",
   "ButtonFrameTemplate_HidePortrait", "ButtonFrameTemplate_HideButtonBar",
+  "Settings", "CreateSettingsButtonInitializer", "MinimalSliderWithSteppersMixin", "C_SettingsUtil",
+  "securecallfunction",
 }
 
+files["addon/Wowish/Locale.lua"] = { max_line_length = false } -- long translated sentences
+files["addon/Wowish/Welcome.lua"] = { max_line_length = false } -- whole sentences are lookup keys
 files["spec/**/*.lua"] = { std = "+busted", globals = { "_G" } }

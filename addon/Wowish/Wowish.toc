@@ -15,3 +15,5 @@ Waypoint.lua
 RulesCommon.lua
 RulesHunter.lua
 UI.lua
+Welcome.lua
+SettingsPanel.lua

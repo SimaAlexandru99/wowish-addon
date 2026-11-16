@@ -229,7 +229,8 @@ class TestGenAndLua(unittest.TestCase):
         self.assertIn("## Interface: 16001", toc)
         self.assertIn("## OptionalDeps: TomTom", toc)
         files = [l for l in toc.splitlines() if l and not l.startswith("#")]
-        self.assertEqual(files, ["Core.lua", "Locale.lua", "Questie.lua", "Waypoint.lua", "RulesCommon.lua", "RulesHunter.lua", "UI.lua"])
+        self.assertEqual(files, ["Core.lua", "Locale.lua", "Questie.lua", "Waypoint.lua", "RulesCommon.lua", "RulesHunter.lua", "UI.lua", "Welcome.lua",
+                                 "SettingsPanel.lua"])
         self.assertIn("## SavedVariables: WowishDB", toc)
 
 

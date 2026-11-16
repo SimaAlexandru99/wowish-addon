@@ -102,7 +102,7 @@ describe("QuestieDB integration", function()
       for _, s in ipairs(all) do prio[s.id] = s.priority end
       assert.same({ ["turnin:1413"] = 90, ["turnin:?"] = 70, ["turnin:1440"] = 68, ["turnin:1456"] = 60 }, prio)
       assert.equal(2, #ns.suggestions) -- maxInTop = 2
-      assert.matches("Turn in 2 quest%(s%) in The Barrens: NearQ, FarQ", byId["turnin:1413"].what)
+      assert.matches("Turn in 2 quests in The Barrens: NearQ, FarQ", byId["turnin:1413"].what)
     end)
 
     it("points the waypoint at the nearest turn-in on your map", function()

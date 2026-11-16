@@ -86,10 +86,10 @@ ns.RegisterRule({
         why = L["Completed quests give their XP only when you hand them in."] }
       if not first.place then
         s.priority = 70
-        s.what = string.format(L["Turn in %d completed quest(s): %s."], #quests, titles(quests, 4))
+        s.what = string.format(L["Turn in %s: %s."], ns.Count(#quests, "completed quest"), titles(quests, 4))
       else
         local zone = ns.MapName(key)
-        s.what = string.format(L["Turn in %d quest(s) in %s: %s."], #quests, zone, titles(quests, 4))
+        s.what = string.format(L["Turn in %s in %s: %s."], ns.Count(#quests, "quest"), zone, titles(quests, 4))
         if key == pmap then
           s.priority, s.why = 90, s.why .. " " .. L["They are on your current map."]
         elseif openZones[zone] then
@@ -116,7 +116,7 @@ ns.RegisterRule({
     if not has or n <= 0 then return {} end
     return { {
       id = "talents", kind = "talent", priority = 95,
-      what = string.format(L["You have %d unspent talent point(s)."], n),
+      what = string.format(L["You have %s."], ns.Count(n, "unspent talent point")),
       why = L["Open your talents and spend them: an unspent point is power you are not using."],
     } }
   end,
@@ -138,7 +138,7 @@ ns.RegisterRule({
     if total == 0 or free > 4 then return {} end
     return { {
       id = "bags", kind = "bags", priority = 65,
-      what = string.format(L["Bags almost full: %d free slot(s) of %d."], free, total),
+      what = string.format(L["Bags almost full: %s of %d."], ns.Count(free, "free slot"), total),
       why = L["With full bags you start leaving loot behind. Sell or destroy grey items."],
     } }
   end,
@@ -165,8 +165,8 @@ ns.RegisterRule({
       math.floor(UnitXP("player") / xpMax * 100), lvl) or ""
     return { {
       id = "zone:" .. best, kind = "zone", priority = 50,
-      what = string.format(L["Keep questing in %s: %d open quest(s) at your level (%s)."],
-        best, #quests, titles(quests, 3)),
+      what = string.format(L["Keep questing in %s: %s at your level (%s)."],
+        best, ns.Count(#quests, "open quest"), titles(quests, 3)),
       why = L["Most of your active objectives near your level are there, so the least travel per XP."] .. xp,
     } }
   end,
