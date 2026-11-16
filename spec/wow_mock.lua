@@ -88,7 +88,8 @@ function mock.reset()
   }
   -- Character: class, faction, equipped ranged weapon. mock.items[id] = { classID, subClassID }.
   mock.class, mock.faction, mock.ranged = "HUNTER", "Horde", nil
-  mock.items = { [3036] = { 2, 2 }, [2511] = { 2, 3 }, [5000] = { 2, 18 }, [2947] = { 2, 16 } }
+  mock.items = { [3036] = { 2, 2 }, [2511] = { 2, 3 }, [5000] = { 2, 18 }, [2947] = { 2, 16 },
+    [15997] = { 6, 3 }, [18042] = { 6, 2 } } -- Thorium Shells (bullet), Thorium Headed Arrow
   _G.UnitClass = function() return mock.class, mock.class end
   _G.UnitFactionGroup = function() return mock.faction, mock.faction end
   _G.INVSLOT_RANGED = 18

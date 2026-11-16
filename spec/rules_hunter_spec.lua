@@ -40,6 +40,21 @@ describe("hunter ammo rule", function()
     assert.matches("instead of Heavy Shot", s.what)
   end)
 
+  it("trusts other ammo of the right kind (crafted, dropped) and stays quiet", function()
+    load()
+    bagWith(18042) -- Thorium Headed Arrow: not in the vendor table
+    assert.same({}, ammo())
+    bagWith(2512, 18042)
+    assert.same({}, ammo())
+  end)
+
+  it("ignores other ammo of the wrong kind", function()
+    mock.ranged = GUN
+    load()
+    bagWith(18042) -- arrows with a gun
+    assert.equal(88, ammo()[1].priority)
+  end)
+
   it("treats a crossbow like a bow", function()
     mock.ranged = XBOW
     load()
