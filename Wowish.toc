@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Wowish
 ## Notes: Out-of-combat advice: what is worth doing next for your character.
-## Author: Sima
+## Author: SimaAlexandru99
 ## Version: @project-version@
 ## Category: Quests
 ## OptionalDeps: TomTom, QuestieDB
