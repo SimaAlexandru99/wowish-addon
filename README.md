@@ -7,6 +7,7 @@ pune waypoint în TomTom. Design: `DESIGN.md`.
 ```bash
 cd ~/projects/wowish
 export WOWISH_DATA_DIR=~/.hermes/workspace/wow   # implicit; date private ale jucătorului
+# opțional: export WOWISH_ADDONS_DIR=".../_forever_/Interface/AddOns"  # implicit: instalarea din C:\Program Files (x86)
 python3 "$WOWISH_DATA_DIR/wow_export.py"     # opțional: char.json proaspăt din SavedVariables
 python3 wowish_engine.py                # -> data/suggestions.json (top 5 + toate sfaturile)
 python3 gen_data.py                     # -> addon/Wowish/Wowish_Data.lua

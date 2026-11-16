@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -102,6 +103,12 @@ class TestEngineReal(unittest.TestCase):
 
 
 class TestEngineFake(unittest.TestCase):
+    def test_pick_char_missing_exits_clearly(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(eng, "WOW", tmp):
+            with self.assertRaises(SystemExit) as cm:
+                eng.pick_char(None)
+        self.assertIn("WOWISH_DATA_DIR", str(cm.exception.code))
+
     def test_level25_old_ammo(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             res = eng.run(fake_char(tmp), ITEMS)

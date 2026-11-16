@@ -450,6 +450,8 @@ def pick_char(explicit: str | None) -> str:
     if explicit:
         return explicit
     cands = [os.path.join(WOW, f) for f in ("char.json", "char_msi.json") if os.path.isfile(os.path.join(WOW, f))]
+    if not cands:
+        sys.exit(f"niciun char.json/char_msi.json în {WOW} (setează WOWISH_DATA_DIR sau --char)")
 
     def ts(p: str) -> str:
         d = json.loads(_read(p))

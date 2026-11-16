@@ -27,7 +27,8 @@ def _read(path: str, encoding: str = "utf-8") -> str:
         return fh.read()
 
 
-ADDONS = "/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"
+ADDONS = os.environ.get("WOWISH_ADDONS_DIR",
+                        "/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns")
 QDB_TOC = os.path.join(ADDONS, "QuestieDB", "QuestieDB_Forever.toc")
 AREA_MAP = os.path.join(ADDONS, "QuestieDB", "support", "Forever", "Zones", "areaIdToUiMapId.lua")
 
