@@ -66,8 +66,18 @@ class Suggestion:
 class Ctx:
     char: dict[str, Any]
     char_path: str
+    items_path: str
     items: list[dict[str, Any]]
     questie: bool
+
+    @property
+    def faction(self) -> str:
+        """QuestieDB `friendly` letter: "A" or "H". Exports without a faction keep the old Horde default."""
+        return self.faction_name[0].upper()
+
+    @property
+    def faction_name(self) -> str:
+        return self.char["character"].get("faction") or "Horde"
 
     @property
     def level(self) -> int:
@@ -246,7 +256,7 @@ def r_ranged(ctx: Ctx) -> list[Suggestion]:
     cur = next((i for i in ctx.items if i["id"] == eq.get("id")), None)
     cur_dps = cur["dps"] if cur and cur["dps"] else None
     if cur_dps is None:
-        m = re.search(r"\((\d+), ranged echipat\) = ([\d.]+) DPS", _read(ctx_items_path))
+        m = re.search(r"\((\d+), ranged echipat\) = ([\d.]+) DPS", _read(ctx.items_path))
         cur_dps = float(m.group(2)) if m and int(m.group(1)) == eq.get("id") else None
     if cur_dps is None:
         return []
@@ -322,7 +332,7 @@ def r_ammo(ctx: Ctx) -> list[Suggestion]:
         here, route = [], []
         for v in _item_vendors(nid):
             info = qdb.npc_info(v)
-            if not info or "H" not in (info.get("friendly") or ""):
+            if not info or ctx.faction not in (info.get("friendly") or ""):
                 continue
             ww = qdb.npc_waypoint(v)
             if not ww:
@@ -339,7 +349,7 @@ def r_ammo(ctx: Ctx) -> list[Suggestion]:
             w = sorted(route, key=lambda t: t[:2])[0][2]
             status = f"ok (vendor în {w['map_name']}, unde ai quest-uri deschise; QuestieDB local; neverificat în joc)"
         else:
-            status = "lipsește coordonate: niciun vendor Horde pe harta curentă sau în zonele quest-urilor tale"
+            status = f"lipsește coordonate: niciun vendor {ctx.faction_name} pe harta curentă sau în zonele quest-urilor tale"
         if w:
             w["title"] = f"Wowish: {nname} ({w['target']})"
     olds = ", ".join(f"{OLD_AMMO[k][0]} x{v}" for k, v in old.items())
@@ -374,7 +384,7 @@ def r_fishing(ctx: Ctx) -> list[Suggestion]:
                     if w:
                         route_maps.add(w["map"])
     trainers = [t for t in (qdb.find_npcs_by_subname("Fishing Trainer") if ctx.questie else [])
-                if "H" in (t.get("friendly") or "")]
+                if ctx.faction in (t.get("friendly") or "")]
     on_route = [t for t in trainers if (qdb.npc_waypoint(t["id"]) or {}).get("map") in route_maps]
     has_pole = any(i["id"] == 6256 for i in all_items(ctx))
     if on_route:
@@ -382,7 +392,7 @@ def r_fishing(ctx: Ctx) -> list[Suggestion]:
         w, status = wp(ctx, "npc", t["id"], f"Wowish: {t['name']} (Fishing)")
         what = f"Fishing e {fish['rank']}/{fish['max_rank']}: treci pe la {t['name']} cât timp ești oricum acolo pentru quest."
     else:
-        w, status = None, "lipsește coordonate: niciun Fishing Trainer Horde pe drumul quest-urilor de predat"
+        w, status = None, f"lipsește coordonate: niciun Fishing Trainer {ctx.faction_name} pe drumul quest-urilor de predat"
         what = f"Fishing e {fish['rank']}/{fish['max_rank']}: nu merită drum separat acum."
     pole = "" if has_pole else " Nu ai Fishing Pole în bagaje."
     return [Suggestion(
@@ -443,7 +453,6 @@ def r_bags(ctx: Ctx) -> list[Suggestion]:
 
 
 RULES: list[Callable[[Ctx], list[Suggestion]]] = [r_turnin, r_talent, r_ranged, r_ammo, r_fishing, r_zone, r_bags]
-ctx_items_path = os.path.join(WOW, "items_20-30_forever.md")
 
 
 def pick_char(explicit: str | None) -> str:
@@ -460,10 +469,8 @@ def pick_char(explicit: str | None) -> str:
 
 
 def run(char_path: str, items_path: str, use_questie: bool = True) -> dict[str, Any]:
-    global ctx_items_path
-    ctx_items_path = items_path
     char = json.loads(_read(char_path))
-    ctx = Ctx(char=char, char_path=char_path, items=load_items(items_path),
+    ctx = Ctx(char=char, char_path=char_path, items_path=items_path, items=load_items(items_path),
               questie=use_questie and qdb.available())
     sugg: list[Suggestion] = []
     for rule in RULES:

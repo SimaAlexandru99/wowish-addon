@@ -125,6 +125,20 @@ class TestEngineFake(unittest.TestCase):
         for s in res["all"]:
             check_wp(self, s)
 
+    def test_alliance_never_gets_horde_only_vendor(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            p = fake_char(tmp)
+            horde = next(s for s in eng.run(p, ITEMS)["all"] if s["rule"] == "d_ammo")
+            d = json.loads(_read(p))
+            d["character"]["faction"] = "Alliance"
+            with open(p, "w", encoding="utf-8") as fh:
+                json.dump(d, fh)
+            ammo = next(s for s in eng.run(p, ITEMS)["all"] if s["rule"] == "d_ammo")
+        self.assertNotIn("Horde", ammo["waypoint_status"])
+        if ammo["waypoint"]:
+            self.assertIn("A", qdb.npc_info(ammo["waypoint"]["npc_id"])["friendly"])
+        self.assertNotEqual(ammo["waypoint"], horde["waypoint"])  # the filter changed the pick
+
     def test_level25_gun_picks_bullets(self) -> None:
         """Gun equipped + old arrows listed first in bags: advice must be Solid Shot, not Razor Arrow."""
         with tempfile.TemporaryDirectory() as tmp:
