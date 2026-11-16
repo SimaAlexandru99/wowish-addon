@@ -123,6 +123,42 @@ class TestEngineFake(unittest.TestCase):
         for s in res["all"]:
             check_wp(self, s)
 
+    def _run_modified(self, edit) -> dict:
+        with tempfile.TemporaryDirectory() as tmp:
+            p = fake_char(tmp)
+            d = json.loads(Path(p).read_text(encoding="utf-8"))
+            edit(d)
+            with open(p, "w", encoding="utf-8") as fh:
+                json.dump(d, fh)
+            return eng.run(p, ITEMS)
+
+    def test_unspent_outside_plan_has_no_question_mark(self) -> None:
+        def edit(d):
+            d["character"]["level"] = 22
+            d["talents"]["unspent_points"] = 2
+        t = next(s for s in self._run_modified(edit)["all"] if s["id"] == "talent-unspent")
+        self.assertNotIn("?", t["what"])
+        self.assertIn("nivel 21: în afara planului", t["what"])
+        self.assertIn("Pathfinding", t["what"])
+
+    def test_zone_never_suggests_dungeon(self) -> None:
+        """Leave one open quest outside dungeons: a dungeon with more quests must still not win."""
+        dungeons = {"Ragefire Chasm", "Wailing Caverns", "Shadowfang Keep", "Blackfathom Deeps", "Razorfen Kraul"}
+
+        def edit(d):
+            d["character"]["level"] = 21
+            kept = False
+            for q in d["quest_log"]["current"]["quests"]:
+                q["level"] = 21
+                if q.get("header") not in dungeons:
+                    q["complete"] = kept
+                    kept = True
+            if not any(q.get("header") in dungeons for q in d["quest_log"]["current"]["quests"]):
+                self.skipTest("export has no dungeon quests")
+        zone = [s for s in self._run_modified(edit)["all"] if s["rule"] == "f_zone"]
+        self.assertTrue(zone)
+        self.assertFalse(any(z in zone[0]["what"] for z in dungeons), zone[0]["what"])
+
     def test_alliance_never_gets_horde_only_vendor(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             p = fake_char(tmp)

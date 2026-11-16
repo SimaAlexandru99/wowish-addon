@@ -199,11 +199,11 @@ def r_talent(ctx: Ctx) -> list[Suggestion]:
     learned = {l["name"]: (l["rank"], l["max_rank"]) for tr in t.get("trees") or [] for l in tr.get("learned") or []}
     lvl = ctx.level
     if unspent > 0:
-        picks = [TALENT_PLAN.get(l, "?") for l in range(lvl - unspent + 1, lvl + 1)]
+        picks = [TALENT_PLAN.get(l, f"nivel {l}: în afara planului, alege tu") for l in range(lvl - unspent + 1, lvl + 1)]
         return [Suggestion(
             id="talent-unspent", rule="b_talent", priority=95,
             what=f"Ai {unspent} punct(e) de talent necheltuit(e): {', '.join(picks)}.",
-            why="Un punct necheltuit e putere pierdută; ordinea urmează planul tău 21-30.",
+            why="Un punct necheltuit e putere pierdută; ordinea urmează planul tău 22-30.",
             sources=["char.json talents.unspent_points", TALENT_SOURCE])]
     nxt = TALENT_PLAN.get(lvl + 1)
     if not nxt:
@@ -396,7 +396,9 @@ def r_zone(ctx: Ctx) -> list[Suggestion]:
     """f) where to quest next: zone header with most open quests near your level (log only)."""
     lvl = ctx.level
     zones: dict[str, list[dict[str, Any]]] = {}
-    skip = {"Cooking", "Arathi Basin", "Warsong Gulch"}
+    # not solo questing zones: professions, battlegrounds, level 15-30 dungeons (need a group)
+    skip = {"Cooking", "Arathi Basin", "Warsong Gulch", "Ragefire Chasm", "Wailing Caverns",
+            "Shadowfang Keep", "Blackfathom Deeps", "Razorfen Kraul"}
     for q in ctx.log:
         if q.get("complete") or q.get("header") in skip:
             continue
