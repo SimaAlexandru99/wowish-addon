@@ -4,17 +4,29 @@ local mock = {}
 local mapAPI -- defined below, called from reset()
 
 function mock.reset()
-  mock.frames, mock.timers, mock.combat = {}, {}, false
+  mock.frames, mock.timers, mock.combat, mock.widgets = {}, {}, false, {}
   _G.WowishDB = nil
 
-  _G.CreateFrame = function()
-    local f = { events = {}, scripts = {} }
-    function f:RegisterEvent(ev) self.events[ev] = true end
-    function f:UnregisterEvent(ev) self.events[ev] = nil end
-    function f:SetScript(name, fn) self.scripts[name] = fn end
+  _G.CreateFrame = function(_, name, _, template)
+    local f = mock.widget({ template = template })
+    if name then _G[name] = f end
     mock.frames[#mock.frames + 1] = f
     return f
   end
+  mock.chat = {}
+  _G.DEFAULT_CHAT_FRAME = { AddMessage = function(_, msg) mock.chat[#mock.chat + 1] = msg end }
+  _G.UIParent = mock.widget()
+  _G.UISpecialFrames = {}
+  _G.SlashCmdList = {}
+  _G.SLASH_WOWISH1 = nil
+  _G.Wowish_OnAddonCompartmentClick = nil
+  _G.WowishFrame = nil
+  _G.ButtonFrameTemplate_HidePortrait = function() end
+  _G.ButtonFrameTemplate_HideButtonBar = function() end
+  mock.now = 1000000
+  _G.time = function() return mock.now end
+  _G.strtrim = function(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
+  _G.UnitName = function() return "Tester" end
   _G.C_Timer = { After = function(_, fn) mock.timers[#mock.timers + 1] = fn end }
   _G.InCombatLockdown = function() return mock.combat end
   _G.UnitAffectingCombat = function() return mock.combat end
@@ -125,6 +137,39 @@ function mock.quest(id, title, level, opts)
   for k, v in pairs(opts or {}) do e[k] = v end
   return e
 end
+
+-- Any widget: records state the tests read; every other method is a harmless no-op.
+-- Text height is 12 px per started 60 characters, enough to exercise card layout.
+local WIDGET = {
+  RegisterEvent = function(self, ev) self.events[ev] = true end,
+  UnregisterEvent = function(self, ev) self.events[ev] = nil end,
+  SetScript = function(self, name, fn) self.scripts[name] = fn end,
+  GetScript = function(self, name) return self.scripts[name] end,
+  Show = function(self) self.shown = true end,
+  Hide = function(self) self.shown = false end,
+  SetShown = function(self, on) self.shown = on and true or false end,
+  IsShown = function(self) return self.shown end,
+  SetText = function(self, t) self.text = t end,
+  GetText = function(self) return self.text end,
+  SetHeight = function(self, h) self.height = h end,
+  GetHeight = function(self) return self.height or 0 end,
+  SetScale = function(self, s) self.scale = s end,
+  SetPoint = function(self, ...) self.point = { ... } end,
+  GetPoint = function(self) return unpack(self.point or { "CENTER", nil, "CENTER", 0, 0 }) end,
+  GetStringHeight = function(self) return 12 * math.max(1, math.ceil(#(self.text or "") / 60)) end,
+  CreateFontString = function() return mock.widget() end,
+  CreateTexture = function() return mock.widget() end,
+  SetTexture = function(self, t) self.texture = t end,
+  Click = function(self) if self.scripts.OnClick then self.scripts.OnClick(self) end end,
+}
+function mock.widget(fields)
+  local w = { events = {}, scripts = {}, shown = true }
+  for k, v in pairs(fields or {}) do w[k] = v end
+  mock.widgets[#mock.widgets + 1] = w
+  return setmetatable(w, { __index = function(_, k) return WIDGET[k] or function() end end })
+end
+
+function mock.lastChat() return mock.chat[#mock.chat] end
 
 -- Fire an event on every frame registered for it (as the client does).
 function mock.fire(event, ...)

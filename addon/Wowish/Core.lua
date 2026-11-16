@@ -89,6 +89,7 @@ function ns.Evaluate()
     end
   end
   ns.suggestions = top
+  ns.updatedAt = time()
   for _, cb in ipairs(ns.callbacks) do pcall(cb, top) end
   return top
 end

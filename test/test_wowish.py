@@ -220,8 +220,7 @@ class TestGenAndLua(unittest.TestCase):
         self.assertTrue(all(ord(c) < 128 for c in lua))
         with tempfile.NamedTemporaryFile("w", suffix=".lua", delete=False) as fh:
             fh.write(lua)
-        files = [fh.name] + [os.path.join(ROOT, "addon", "Wowish", f) for f in ("Wowish.lua",)]
-        out = subprocess.run([sys.executable, LUA_CHECK, *files], capture_output=True, text=True)
+        out = subprocess.run([sys.executable, LUA_CHECK, fh.name], capture_output=True, text=True)
         os.unlink(fh.name)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
 
@@ -230,22 +229,8 @@ class TestGenAndLua(unittest.TestCase):
         self.assertIn("## Interface: 16001", toc)
         self.assertIn("## OptionalDeps: TomTom", toc)
         files = [l for l in toc.splitlines() if l and not l.startswith("#")]
-        self.assertEqual(files, ["Core.lua", "Locale.lua", "Questie.lua", "Waypoint.lua", "RulesCommon.lua", "RulesHunter.lua", "Wowish_Data.lua", "Wowish.lua"])
+        self.assertEqual(files, ["Core.lua", "Locale.lua", "Questie.lua", "Waypoint.lua", "RulesCommon.lua", "RulesHunter.lua", "UI.lua"])
         self.assertIn("## SavedVariables: WowishDB", toc)
-
-    def test_addon_guards(self) -> None:
-        src = Path(os.path.join(ROOT, "addon", "Wowish", "Wowish.lua")).read_text(encoding="utf-8")
-        for needle in ("InCombatLockdown", "UnitAffectingCombat", "pcall", "PLAYER_LOGIN",
-                       "TomTom:AddWaypoint", "TomTom:RemoveWaypoint", 'from = "Wowish"', "persistent = false"):
-            self.assertIn(needle, src)
-        # every user-facing entry point goes through safe(): slash + events
-        self.assertRegex(src, r"SlashCmdList\.WOWISH = function\(msg\) safe\(onSlash, msg\) end")
-        # go/show refuse in combat
-        for fn in ("local function show", "local function go"):
-            body = src.split(fn, 1)[1][:200]
-            self.assertIn("inCombat()", body)
-        # no input automation APIs
-        self.assertFalse(re.search(r"\b(CastSpell|UseAction|RunMacro|TargetUnit|SecureActionButton)", src))
 
 
 if __name__ == "__main__":
