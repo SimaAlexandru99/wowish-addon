@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: Wowish
+## Notes: Sfaturi in afara luptei pe baza personajului (prototip privat, date generate extern)
+## Author: Sima
+## Version: 0.0.1-proto
+## OptionalDeps: TomTom
+## X-License: GPL-3.0-or-later
+Wowish_Data.lua
+Wowish.lua

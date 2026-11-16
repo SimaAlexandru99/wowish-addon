@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+# private: generated from the player's exports and local QuestieDB (license unclear) - never commit
+data/
+addon/Wowish/Wowish_Data.lua
