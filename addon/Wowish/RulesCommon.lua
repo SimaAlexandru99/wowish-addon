@@ -51,16 +51,58 @@ end
 ns.RegisterRule({
   id = "turnin", events = QUEST_EVENTS, maxInTop = 2,
   evaluate = function()
-    local done = {}
+    local done, openZones = {}, {}
     for _, q in ipairs(ns.ReadQuestLog()) do
-      if q.complete then done[#done + 1] = q end
+      if q.complete then done[#done + 1] = q elseif q.header then openZones[q.header] = true end
     end
     if #done == 0 then return {} end
-    return { {
-      id = "turnin", kind = "quest", priority = 70,
-      what = string.format(L["Turn in %d completed quest(s): %s."], #done, titles(done, 4)),
-      why = L["Completed quests give their XP only when you hand them in."],
-    } }
+
+    -- One suggestion per turn-in map (QuestieDB); quests without a known place share one group.
+    local groups, order = {}, {}
+    for _, q in ipairs(done) do
+      local place = ns.QuestFinisher(q.id)
+      local key = place and place.map or "?"
+      if not groups[key] then groups[key], order[#order + 1] = {}, key end
+      table.insert(groups[key], { quest = q, place = place })
+    end
+
+    local pmap, px, py = ns.PlayerPosition()
+    local function dist(e)
+      if not (e.place and px and e.place.map == pmap) then return math.huge end
+      return (e.place.x - px) ^ 2 + (e.place.y - py) ^ 2
+    end
+    local out = {}
+    for _, key in ipairs(order) do
+      local list = groups[key]
+      table.sort(list, function(a, b)
+        local da, db = dist(a), dist(b)
+        if da ~= db then return da < db end
+        return a.quest.title < b.quest.title
+      end)
+      local quests = {}
+      for i, e in ipairs(list) do quests[i] = e.quest end
+      local first = list[1]
+      local s = { id = "turnin:" .. tostring(key), kind = "quest",
+        why = L["Completed quests give their XP only when you hand them in."] }
+      if not first.place then
+        s.priority = 70
+        s.what = string.format(L["Turn in %d completed quest(s): %s."], #quests, titles(quests, 4))
+      else
+        local zone = ns.MapName(key)
+        s.what = string.format(L["Turn in %d quest(s) in %s: %s."], #quests, zone, titles(quests, 4))
+        if key == pmap then
+          s.priority, s.why = 90, s.why .. " " .. L["They are on your current map."]
+        elseif openZones[zone] then
+          s.priority, s.why = 68, s.why .. " " .. L["You have open quests there anyway."]
+        else
+          s.priority, s.why = 60, s.why .. " " .. L["Worth it when you pass through."]
+        end
+        s.waypoint = { map = first.place.map, x = first.place.x, y = first.place.y,
+          title = string.format("Wowish: %s (%s)", first.quest.title, first.place.name or "?") }
+      end
+      out[#out + 1] = s
+    end
+    return out
   end,
 })
 

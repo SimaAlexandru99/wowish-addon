@@ -9,6 +9,7 @@ globals = { "WowishDB", "SLASH_WOWISH1", "SlashCmdList", "UISpecialFrames" }
 read_globals = {
   "CreateFrame", "C_Timer", "InCombatLockdown", "UnitAffectingCombat", "UnitName",
   "UnitLevel", "UnitXP", "UnitXPMax", "C_QuestLog", "C_ClassTalents", "C_Container",
+  "C_Map", "C_SuperTrack", "UiMapPoint",
   "DEFAULT_CHAT_FRAME", "UIParent", "TomTom", "time",
   "Wowish_Data", -- prototype data file, removed in slice 6
 }

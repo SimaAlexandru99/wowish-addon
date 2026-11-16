@@ -1,5 +1,6 @@
 local mock = require("spec.wow_mock")
-local FILES = { "addon/Wowish/Core.lua", "addon/Wowish/Locale.lua", "addon/Wowish/RulesCommon.lua" }
+local FILES = { "addon/Wowish/Core.lua", "addon/Wowish/Locale.lua", "addon/Wowish/Questie.lua",
+  "addon/Wowish/Waypoint.lua", "addon/Wowish/RulesCommon.lua" }
 local H, Q = mock.header, mock.quest
 
 local function only(ns, ruleId)

@@ -1,6 +1,7 @@
 -- Minimal Mainline-family WoW API mock for busted. Only what the addon calls.
 -- Reset with mock.reset() before each test; load the addon with mock.load(files).
 local mock = {}
+local mapAPI -- defined below, called from reset()
 
 function mock.reset()
   mock.frames, mock.timers, mock.combat = {}, {}, false
@@ -45,6 +46,54 @@ function mock.reset()
       local b = mock.bags[bag] or {}
       return b.free or 0, b.family or 0
     end,
+  }
+  _G.LibQuestieDB = nil
+  mapAPI()
+end
+
+-- Map / waypoint API. mock.playerMap/X/Y place the player; mock.waypoint records the native one.
+function mapAPI()
+  mock.playerMap, mock.playerX, mock.playerY = 1413, 0.5, 0.5
+  mock.mapNames = { [1413] = "The Barrens", [1440] = "Ashenvale", [1456] = "Thunder Bluff" }
+  mock.waypoint, mock.superTracked, mock.canWaypoint = nil, false, true
+  _G.C_Map = {
+    GetBestMapForUnit = function() return mock.playerMap end,
+    GetPlayerMapPosition = function()
+      if not mock.playerX then return nil end
+      return { GetXY = function() return mock.playerX, mock.playerY end }
+    end,
+    GetMapInfo = function(map) return mock.mapNames[map] and { name = mock.mapNames[map] } end,
+    CanSetUserWaypointOnMap = function() return mock.canWaypoint end,
+    SetUserWaypoint = function(point) mock.waypoint = point end,
+    ClearUserWaypoint = function() mock.waypoint = nil end,
+  }
+  _G.UiMapPoint = { CreateFromCoordinates = function(map, x, y) return { map = map, x = x, y = y } end }
+  _G.C_SuperTrack = { SetSuperTrackedUserWaypoint = function(on) mock.superTracked = on end }
+  _G.TomTom = nil
+end
+
+-- LibQuestieDB stand-in. quests[id] = { npc = id } | { object = id }; npcs/objects[id] = { name, spawns }.
+-- Zone tables are Lua source strings, as QuestieDB ships them. areaIds: 17 -> 1413, 331 -> 1440, 1638 -> 1456.
+function mock.questieDB(quests, npcs, objects, contractOk)
+  local function entity(rows)
+    return {
+      name = function(id) return (rows[id] or {}).name end,
+      spawns = function(id) return (rows[id] or {}).spawns end,
+    }
+  end
+  _G.LibQuestieDB = {
+    RequireContract = function() if contractOk == false then return false, "contract mismatch" end return true end,
+    Quest = { finishedBy = function(id)
+      local q = quests[id]
+      if not q then return nil end
+      return { q.npc and { q.npc } or nil, q.object and { q.object } or nil }
+    end },
+    Npc = entity(npcs or {}),
+    Object = entity(objects or {}),
+    Support = { Get = function() return { private = {
+      areaIdToUiMapId = "return { [17] = 1413, [331] = 1440, [1638] = 1456, [400] = 999 }",
+      areaIdToUiMapIdOverride = "return { [400] = 0 }",
+    } } end },
   }
 end
 

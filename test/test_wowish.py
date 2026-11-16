@@ -230,7 +230,7 @@ class TestGenAndLua(unittest.TestCase):
         self.assertIn("## Interface: 16001", toc)
         self.assertIn("## OptionalDeps: TomTom", toc)
         files = [l for l in toc.splitlines() if l and not l.startswith("#")]
-        self.assertEqual(files, ["Core.lua", "Locale.lua", "RulesCommon.lua", "Wowish_Data.lua", "Wowish.lua"])
+        self.assertEqual(files, ["Core.lua", "Locale.lua", "Questie.lua", "Waypoint.lua", "RulesCommon.lua", "Wowish_Data.lua", "Wowish.lua"])
         self.assertIn("## SavedVariables: WowishDB", toc)
 
     def test_addon_guards(self) -> None:
