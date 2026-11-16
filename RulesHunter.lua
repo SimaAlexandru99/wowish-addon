@@ -20,22 +20,31 @@ local function weaponAmmo()
   }
 end
 
+-- Projectile item subclasses (same values HunterSuite uses on Forever; not in the API docs).
+local PROJECTILE, PROJECTILE_SUB = 6, { arrow = 2, bullet = 3 }
+
 local function itemName(entry)
   return (C_Item.GetItemNameByID and C_Item.GetItemNameByID(entry.id)) or entry.name
 end
 
--- Highest ammo tier of this kind in the bags (0 = none). Quivers and ammo pouches count here.
-local function ownedTier(tiers)
-  local tierOf, best = {}, 0
+-- Highest vendor-ammo tier of this kind in the bags (0 = none), and whether the bags also hold other ammo
+-- of the same kind (crafted, dropped, quest). Quivers and ammo pouches count here.
+local function ownedTier(tiers, kind)
+  local tierOf, best, other = {}, 0, false
   for i, t in ipairs(tiers) do tierOf[t.id] = i end
   for bag = 0, 4 do
     for slot = 1, C_Container.GetContainerNumSlots(bag) or 0 do
       local info = C_Container.GetContainerItemInfo(bag, slot)
       local tier = info and tierOf[info.itemID]
-      if tier and tier > best then best = tier end
+      if tier then
+        if tier > best then best = tier end
+      elseif info then
+        local _, _, _, _, _, classID, subClassID = C_Item.GetItemInfoInstant(info.itemID)
+        if classID == PROJECTILE and subClassID == PROJECTILE_SUB[kind] then other = true end
+      end
     end
   end
-  return best
+  return best, other
 end
 
 local function nearestVendor(itemID)
@@ -52,7 +61,8 @@ local function nearestVendor(itemID)
 end
 
 ns.RegisterRule({
-  id = "ammo", events = { "PLAYER_LEVEL_UP", "BAG_UPDATE_DELAYED", "PLAYER_EQUIPMENT_CHANGED" },
+  id = "ammo", events = { "PLAYER_LEVEL_UP", "BAG_UPDATE_DELAYED", "PLAYER_EQUIPMENT_CHANGED",
+    "ZONE_CHANGED_NEW_AREA", "PLAYER_ENTERING_WORLD" }, -- the vendor waypoint is on the current map
   evaluate = function()
     local _, class = UnitClass("player")
     if class ~= "HUNTER" then return {} end
@@ -67,8 +77,9 @@ ns.RegisterRule({
     for i, t in ipairs(tiers) do
       if t.level <= lvl then want = i end
     end
-    local have = ownedTier(tiers)
-    if want == 0 or have >= want then return {} end
+    local have, other = ownedTier(tiers, kind)
+    -- shortcut: ammo outside our vendor table counts as good enough (its level is not checked); fine for a hint
+    if want == 0 or have >= want or other then return {} end
 
     local target = tiers[want]
     local s = { id = "ammo:" .. target.id, kind = "ammo",

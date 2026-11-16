@@ -4,6 +4,7 @@ A small, passive advisor for **WoW Forever** (1.60.1). Out of combat it shows th
 for your character:
 
 - quests ready to hand in, grouped by where you hand them in;
+- new spells or ranks waiting at your class trainer;
 - unspent talent points;
 - bags almost full;
 - where to keep questing (never a dungeon or battleground);
@@ -13,7 +14,11 @@ It never acts in combat, never presses a button or casts anything for you, and s
 click one. English and Romanian.
 
 ## Use
-- `/wowish` or the Addon Compartment (addon menu by the minimap): open/close the window.
+- The **minimap button** (left-click: window, right-click: settings, drag: move; the number is how many tips are
+  waiting), `/wowish`, the Addon Compartment, or a key you set in Key Bindings > AddOns: open/close the window.
+- Optional: a one-line bar under the minimap with the current #1 tip (Options > AddOns > Wowish).
+- Hover a card for its full text and a small x to hide it. Each card has one button: Waypoint, or the game
+  window you need (Talents, Spellbook, Bags, Map). Buttons only open windows; they never act for you.
 - `/wowish go N`: waypoint to tip N. `/wowish clear`: remove it. `/wowish welcome`: the welcome screen.
 - Options > AddOns > Wowish: language, login line, window size, which tips to show.
 
@@ -26,4 +31,4 @@ Lua 5.1 with busted and luacheck: `luacheck *.lua spec && busted`. Design: `DESI
 the BigWigs packager from `v*` tags.
 
 ## License
-GPL-3.0-or-later (`LICENSE`).
+GPL-3.0-or-later (`LICENSE`). Third-party data and credits: `THIRD_PARTY.md`.

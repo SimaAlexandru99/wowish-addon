@@ -64,6 +64,32 @@ describe("QuestieDB integration", function()
     end
   end)
 
+  it("asks QuestieDB once per quest and per vendor item in a session", function()
+    mock.questieDB({ [10] = { npc = 3429 } },
+      { [3429] = { name = "Thork", friendly = "AH", spawns = { [17] = { { 51.9, 30.4 } } } } },
+      {}, true, { [3030] = { 3429 } })
+    local calls = { quest = 0, item = 0 }
+    local finishedBy, vendorsOf = _G.LibQuestieDB.Quest.finishedBy, _G.LibQuestieDB.Item.vendors
+    _G.LibQuestieDB.Quest.finishedBy = function(id) calls.quest = calls.quest + 1 return finishedBy(id) end
+    _G.LibQuestieDB.Item.vendors = function(id) calls.item = calls.item + 1 return vendorsOf(id) end
+    load()
+    for _ = 1, 3 do
+      assert.equal(1413, ns.QuestFinisher(10).map)
+      assert.equal(1, #ns.ItemVendors(3030, "Horde"))
+    end
+    assert.same({ quest = 1, item = 1 }, calls)
+    ns.ItemVendors(3030, "Alliance") -- other faction: its own answer
+    assert.equal(2, calls.item)
+  end)
+
+  it("reports a QuestieDB error once, not on every evaluation", function()
+    mock.questieDB({}, {})
+    _G.LibQuestieDB.Quest.finishedBy = function() error("schema changed") end
+    load()
+    for _ = 1, 3 do assert.equal("error", select(2, ns.QuestFinisher(1))) end
+    assert.equal(1, #mock.reported)
+  end)
+
   it("survives a QuestieDB that throws", function()
     mock.questieDB({}, {})
     _G.LibQuestieDB.Quest.finishedBy = function() error("schema changed") end
@@ -71,6 +97,7 @@ describe("QuestieDB integration", function()
     local place, reason = ns.QuestFinisher(1)
     assert.is_nil(place)
     assert.equal("error", reason)
+    assert.matches("schema changed", mock.reported[1])
   end)
 
   describe("turn-in advice with locations", function()
@@ -103,6 +130,19 @@ describe("QuestieDB integration", function()
       assert.same({ ["turnin:1413"] = 90, ["turnin:?"] = 70, ["turnin:1440"] = 68, ["turnin:1456"] = 60 }, prio)
       assert.equal(2, #ns.suggestions) -- maxInTop = 2
       assert.matches("Turn in 2 quests in The Barrens: NearQ, FarQ", byId["turnin:1413"].what)
+    end)
+
+    it("re-ranks after a zone change", function()
+      ns.Evaluate()
+      assert.equal("turnin:1413", ns.suggestions[1].id)
+      mock.playerMap = 1440 -- travelled to Ashenvale
+      mock.fire("ZONE_CHANGED_NEW_AREA")
+      mock.flush()
+      local prio = {}
+      for _, s in ipairs(ns.ruleById.turnin.evaluate()) do prio[s.id] = s.priority end
+      assert.equal(90, prio["turnin:1440"])
+      assert.equal(60, prio["turnin:1413"])
+      assert.equal("turnin:1440", ns.suggestions[1].id)
     end)
 
     it("points the waypoint at the nearest turn-in on your map", function()
@@ -143,6 +183,19 @@ describe("waypoints", function()
     assert.is_true(mock.superTracked)
     ns.ClearWaypoint()
     assert.is_nil(mock.waypoint)
+  end)
+
+  it("does not clear a pin the player placed after ours", function()
+    assert.equal("native", ns.SetWaypoint(place, "T"))
+    mock.waypoint = { map = 1440, x = 0.1, y = 0.1 } -- player moved the pin
+    assert.is_false(ns.ClearWaypoint())
+    assert.same({ map = 1440, x = 0.1, y = 0.1 }, mock.waypoint)
+  end)
+
+  it("falls back to the native pin when TomTom refuses", function()
+    _G.TomTom = { AddWaypoint = function() return nil end, RemoveWaypoint = function() end }
+    assert.equal("native", ns.SetWaypoint(place, "T"))
+    assert.same({ map = 1413, x = 0.5, y = 0.25 }, mock.waypoint)
   end)
 
   it("does not clear a waypoint the player set", function()

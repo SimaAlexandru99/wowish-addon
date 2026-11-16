@@ -50,8 +50,8 @@ describe("Wowish.toc", function()
     assert.same({}, ns.errors)
     local ids = {}
     for _, s in ipairs(ns.suggestions) do ids[#ids + 1] = s.id end
-    assert.same({ "talents", "ammo:3030", "turnin:?", "bags" }, ids)
+    assert.same({ "talents", "ammo:3030", "trainer", "turnin:?", "bags" }, ids)
     assert.is_true(ns.IsWelcomeShown())
-    assert.matches("4 tips%. #1: You have 1 unspent talent point%.", mock.lastChat())
+    assert.matches("5 tips%. #1: You have 1 unspent talent point%.", mock.lastChat())
   end)
 end)

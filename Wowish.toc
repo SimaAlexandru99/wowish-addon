@@ -15,6 +15,10 @@ Questie.lua
 Waypoint.lua
 RulesCommon.lua
 RulesHunter.lua
+TrainerData.lua
+RulesTrainer.lua
 UI.lua
+MinimapButton.lua
+NextBar.lua
 Welcome.lua
 SettingsPanel.lua

@@ -31,6 +31,11 @@ describe("UI", function()
     assert.is_function(Wowish_OnAddonCompartmentClick)
   end)
 
+  it("asks for fresh tips when the window opens", function()
+    slash("")
+    assert.equal(1, #mock.timers) -- throttled update scheduled
+  end)
+
   it("toggles the window from slash and compartment, Escape-closable", function()
     slash("")
     assert.is_true(ns.IsShown())
@@ -68,7 +73,7 @@ describe("UI", function()
     it("shows one card per tip, waypoint button only when a place is known", function()
       local c = cards()
       assert.equal(3, #c)
-      assert.equal("Spend 1 point.", c[1].what.text)
+      assert.equal("|cffffd1001.|r Spend 1 point.", c[1].what.text)
       assert.equal("Interface\\Icons\\INV_Misc_Book_11", c[1].icon.texture)
       assert.is_false(c[1].go.shown)
       assert.is_true(c[2].go.shown)
@@ -134,6 +139,7 @@ describe("UI", function()
       ns.Go = function() error("boom") end
       slash("go 1")
       assert.matches("error: .*boom", mock.lastChat())
+      assert.matches("boom", mock.reported[1])
     end)
   end)
 

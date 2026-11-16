@@ -81,23 +81,49 @@ local function vendors(itemID, faction)
   return out
 end
 
+-- QuestieDB data does not change during a session, so each answer (errors included, reported once) is kept.
+-- Callers must not modify the returned tables.
+local vendorCache, finisherCache = {}, {}
+
 function ns.ItemVendors(itemID, faction)
   if not ns.Questie() then return {} end
-  local ok, list = pcall(vendors, itemID, faction)
-  return ok and list or {}
+  local key = itemID .. ":" .. faction
+  if not vendorCache[key] then
+    local ok, list = xpcall(function() return vendors(itemID, faction) end, ns.report)
+    vendorCache[key] = ok and list or {}
+  end
+  return vendorCache[key]
 end
 
 -- Where to hand in questID: { map = uiMapId, x, y (0..1), name } or nil, reason, name.
 function ns.QuestFinisher(questID)
   if not ns.Questie() then return nil, "noquestie" end
-  local ok, where, reason, name = pcall(finisher, questID)
-  if not ok then return nil, "error" end -- a QuestieDB change must not break the turn-in advice
-  return where, reason, name
+  local hit = finisherCache[questID]
+  if not hit then
+    local ok, where, reason, name = xpcall(function() return finisher(questID) end, ns.report)
+    -- a QuestieDB change must not break the turn-in advice; the error was reported
+    hit = ok and { where, reason, name } or { nil, "error" }
+    finisherCache[questID] = hit
+  end
+  return hit[1], hit[2], hit[3]
 end
 
 function ns.MapName(map)
   local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(map)
   return info and info.name or ("map " .. tostring(map))
+end
+
+-- uiMapId of a zone named like a quest-log header, searched among the zones of the player's continent.
+-- nil when not found (then the world map just opens where the player is).
+function ns.ZoneMapID(name)
+  local M, map = C_Map, C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+  local info = map and M.GetMapInfo(map)
+  while info and info.mapType and info.mapType > 2 and info.parentMapID do -- 2 = continent
+    map, info = info.parentMapID, M.GetMapInfo(info.parentMapID)
+  end
+  for _, child in ipairs((map and M.GetMapChildrenInfo and M.GetMapChildrenInfo(map, 3, true)) or {}) do -- 3 = zone
+    if child.name == name then return child.mapID end
+  end
 end
 
 -- Player's uiMapId and position (0..1), or nil when the client cannot tell (instances, loading).

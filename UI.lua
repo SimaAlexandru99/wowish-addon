@@ -5,13 +5,15 @@
 local _, ns = ...
 local L = ns.L
 
-local WIDTH, HEIGHT, GAP = 460, 440, 6
+local WIDTH, GAP = 540, 6
+local MIN_HEIGHT, MAX_HEIGHT, CHROME = 230, 620, 92 -- the window grows with its cards; title+footer = CHROME
 local ICONS = {
   quest = "Interface\\GossipFrame\\ActiveQuestIcon",
   talent = "Interface\\Icons\\INV_Misc_Book_11",
   bags = "Interface\\Icons\\INV_Misc_Bag_08",
   ammo = "Interface\\Icons\\INV_Ammo_Arrow_02",
   zone = "Interface\\Icons\\INV_Misc_Map_01",
+  trainer = "Interface\\Icons\\INV_Misc_Book_09",
 }
 
 ns.dismissed = {} -- [suggestion id] = text when hidden; the tip returns once its text changes
@@ -36,8 +38,39 @@ function ns.AgeText(t)
   return string.format(L["updated %d min ago"], math.floor(s / 60))
 end
 
-local frame, content, sub, empty, hint, settingsButton
+local frame, scroll, content, sub, empty, settingsButton
 local cards = {}
+
+-- Open a game window for a tip. Only opens UI the player could open with a key; never acts in the game.
+-- Several names because Forever ships Mainline's PlayerSpellsUtil but older helpers may also exist.
+local PANELS = {
+  talents = function()
+    local U = PlayerSpellsUtil
+    if U and U.ToggleClassTalentFrame then U.ToggleClassTalentFrame() return true end
+    if ToggleTalentFrame then ToggleTalentFrame() return true end
+  end,
+  spellbook = function()
+    local U = PlayerSpellsUtil
+    if U and U.ToggleSpellBookFrame then U.ToggleSpellBookFrame() return true end
+    if ToggleSpellBook then ToggleSpellBook("spell") return true end
+  end,
+  bags = function()
+    if OpenAllBags then OpenAllBags() return true end
+  end,
+  map = function(mapID)
+    if OpenWorldMap then OpenWorldMap(mapID) return true end
+  end,
+}
+local ACTION_LABEL = { talents = "Talents", spellbook = "Spellbook", bags = "Bags", map = "Map" }
+
+function ns.OpenPanel(kind, arg)
+  if ns.inCombat() then return false end
+  local open = PANELS[kind]
+  local ok, done = pcall(open or function() end, arg)
+  if ok and done then return true end
+  ns.Say(L["this window cannot be opened from here; use its key binding."])
+  return false
+end
 
 local function savePosition()
   local point, _, relPoint, x, y = frame:GetPoint()
@@ -63,35 +96,65 @@ local function newCard(i)
   c.icon = c:CreateTexture(nil, "ARTWORK")
   c.icon:SetSize(28, 28)
   c.icon:SetPoint("TOPLEFT", 8, -8)
-  c.hide = CreateFrame("Button", nil, c, "UIPanelCloseButton")
-  c.hide:SetSize(22, 22)
-  c.hide:SetPoint("TOPRIGHT", -2, -2)
+  -- small grey "x", only while the mouse is over the card
+  c.hide = CreateFrame("Button", nil, c)
+  c.hide:SetSize(16, 16)
+  c.hide:SetPoint("TOPRIGHT", -4, -4)
+  c.hide:SetNormalFontObject("GameFontDisable")
+  c.hide:SetHighlightFontObject("GameFontHighlight")
+  c.hide:SetText("x")
+  c.hide:Hide()
+  c.hide:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+    GameTooltip:AddLine(L["Hide this tip. It comes back when things change."], 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  c.hide:SetScript("OnLeave", function()
+    GameTooltip:Hide()
+    if not c:IsMouseOver() then c.hide:Hide() end
+  end)
   c.go = CreateFrame("Button", nil, c, "UIPanelButtonTemplate")
-  c.go:SetSize(84, 20)
-  c.go:SetPoint("TOPRIGHT", c.hide, "TOPLEFT", -2, -1)
+  c.go:SetSize(90, 20)
+  c.go:SetPoint("TOPRIGHT", -24, -6)
   c.what = c:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   c.what:SetJustifyH("LEFT")
   c.what:SetPoint("TOPLEFT", c.icon, "TOPRIGHT", 8, 0)
   c.why = c:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
   c.why:SetJustifyH("LEFT")
   c.why:SetPoint("TOPLEFT", c.what, "BOTTOMLEFT", 0, -3)
+  c:EnableMouse(true)
+  c:SetScript("OnLeave", function()
+    GameTooltip:Hide()
+    if not c.hide:IsMouseOver() then c.hide:Hide() end
+  end)
   cards[i] = c
   return c
 end
 
 local function fillCard(c, i, s)
   c.icon:SetTexture(ICONS[s.kind] or ICONS.quest)
-  local textWidth = (WIDTH - 50) - 52 - (s.waypoint and 112 or 26)
+  local action = s.waypoint and "waypoint" or (s.action and s.action.open)
+  local textWidth = (WIDTH - 50) - 52 - (action and 118 or 26)
   c.what:SetWidth(textWidth)
   c.why:SetWidth(textWidth)
-  c.go:SetText(L["Waypoint"])
-  c.what:SetText(s.what)
+  c.go:SetText(action == "waypoint" and L["Waypoint"] or L[ACTION_LABEL[action] or "Map"])
+  c.what:SetText(string.format("|cffffd100%d.|r %s", i, s.what)) -- same number as /wowish go N
   c.why:SetText(s.why or "")
-  c.go:SetShown(s.waypoint ~= nil)
-  c.go:SetScript("OnClick", function() ns.Go(i) end)
+  if i == 1 then c:SetBackdropBorderColor(1, 0.82, 0) else c:SetBackdropBorderColor(0.4, 0.4, 0.4) end
+  c:SetScript("OnEnter", function(self) -- full text: the card shortens long lists
+    c.hide:Show()
+    GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+    GameTooltip:AddLine(s.what, 1, 1, 1, true)
+    for _, line in ipairs(s.details or {}) do GameTooltip:AddLine(line, 0.8, 0.8, 0.8, true) end
+    GameTooltip:Show()
+  end)
+  c.go:SetShown(action ~= nil)
+  c.go:SetScript("OnClick", function()
+    if action == "waypoint" then ns.Go(i) else ns.OpenPanel(action, s.action.arg) end
+  end)
   c.hide:SetScript("OnClick", function()
     ns.dismissed[s.id] = s.what
-    ns.Render()
+    ns.NotifyChanged() -- window, minimap badge and next-tip bar follow
   end)
   local h = math.max(44, c.what:GetStringHeight() + c.why:GetStringHeight() + 22)
   c:SetHeight(h)
@@ -103,7 +166,7 @@ local function build()
   frame = CreateFrame("Frame", "WowishFrame", UIParent, "ButtonFrameTemplate")
   if ButtonFrameTemplate_HidePortrait then ButtonFrameTemplate_HidePortrait(frame) end
   if ButtonFrameTemplate_HideButtonBar then ButtonFrameTemplate_HideButtonBar(frame) end
-  frame:SetSize(WIDTH, HEIGHT)
+  frame:SetSize(WIDTH, MIN_HEIGHT)
   frame:SetFrameStrata("DIALOG")
   frame:SetClampedToScreen(true)
   frame:SetMovable(true)
@@ -118,7 +181,7 @@ local function build()
 
   sub = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
   sub:SetPoint("TOPLEFT", 16, -30)
-  local scroll = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
+  scroll = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
   scroll:SetPoint("TOPLEFT", 10, -48)
   scroll:SetPoint("BOTTOMRIGHT", -30, 36)
   content = CreateFrame("Frame", nil, scroll)
@@ -129,8 +192,6 @@ local function build()
   empty:SetPoint("TOP", 0, -40)
   empty:SetWidth(WIDTH - 80)
 
-  hint = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-  hint:SetPoint("BOTTOMLEFT", 16, 14)
   if ns.OpenSettings then
     settingsButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
     settingsButton:SetSize(90, 22)
@@ -149,7 +210,6 @@ function ns.RefreshTexts()
   if frame.SetTitle then frame:SetTitle(L["Wowish - what to do now"]) end
   empty:SetText(L["Nothing urgent right now."] .. "\n\n|cffaaaaaa" ..
     L["Tips appear here when something needs your attention."] .. "|r")
-  hint:SetText(L["Hidden tips come back when things change."])
   if settingsButton then settingsButton:SetText(L["Settings"]) end
   ns.Render()
 end
@@ -170,6 +230,8 @@ function ns.Render()
   for i = #list + 1, #cards do cards[i]:Hide() end
   empty:SetShown(#list == 0)
   content:SetHeight(math.max(y, 1))
+  frame:SetHeight(math.min(MAX_HEIGHT, math.max(MIN_HEIGHT, y + CHROME)))
+  if scroll.ScrollBar then scroll.ScrollBar:SetShown(y + CHROME > MAX_HEIGHT) end -- only when it cannot fit
 end
 ns.OnSuggestionsUpdated(function() ns.Render() end)
 
@@ -180,6 +242,7 @@ function ns.Show()
   end
   build():Show()
   ns.Render()
+  ns.RequestUpdate() -- show what we have now, refresh within a second (map may have changed)
 end
 
 function ns.Toggle()
@@ -224,14 +287,16 @@ end
 
 SLASH_WOWISH1 = "/wowish"
 SlashCmdList.WOWISH = function(msg)
-  local ok, err = pcall(onSlash, msg)
+  local ok, err = xpcall(function() onSlash(msg) end, ns.report)
   if not ok then ns.Say("error: " .. tostring(err)) end
 end
 
--- Addon Compartment (TOC: ## AddonCompartmentFunc). The client calls this global by name.
+-- Addon Compartment (TOC: ## AddonCompartmentFunc) and the key binding (Bindings.xml) call this global.
 function Wowish_OnAddonCompartmentClick()
   ns.Toggle()
 end
+BINDING_HEADER_WOWISH = "Wowish"
+BINDING_NAME_WOWISH_TOGGLE = L["Open or close Wowish"]
 
 -- Login line: once, after the first evaluation that follows login.
 local loginPending = false

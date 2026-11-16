@@ -5,6 +5,8 @@ local _, ns = ...
 local L = ns.L
 
 local QUEST_EVENTS = { "QUEST_LOG_UPDATE", "PLAYER_LEVEL_UP" }
+-- Turn-in ranking depends on the player's map, so it must also follow zone changes.
+local TURNIN_EVENTS = { "QUEST_LOG_UPDATE", "PLAYER_LEVEL_UP", "ZONE_CHANGED_NEW_AREA", "PLAYER_ENTERING_WORLD" }
 
 -- Quest tags that mean "not solo questing": Group, PvP, Raid, Dungeon, Raid10, Raid25 (Enum.QuestTag).
 local GROUP_TAGS = { [1] = true, [41] = true, [62] = true, [81] = true, [88] = true, [89] = true }
@@ -42,6 +44,12 @@ function ns.ReadQuestLog()
   return out
 end
 
+local function allTitles(quests)
+  local out = {}
+  for i, q in ipairs(quests) do out[i] = q.title end
+  return out
+end
+
 local function titles(quests, max)
   local names = {}
   for i = 1, math.min(#quests, max) do names[i] = quests[i].title end
@@ -49,7 +57,7 @@ local function titles(quests, max)
 end
 
 ns.RegisterRule({
-  id = "turnin", events = QUEST_EVENTS, maxInTop = 2,
+  id = "turnin", events = TURNIN_EVENTS, maxInTop = 2,
   evaluate = function()
     local done, openZones = {}, {}
     for _, q in ipairs(ns.ReadQuestLog()) do
@@ -82,7 +90,7 @@ ns.RegisterRule({
       local quests = {}
       for i, e in ipairs(list) do quests[i] = e.quest end
       local first = list[1]
-      local s = { id = "turnin:" .. tostring(key), kind = "quest",
+      local s = { id = "turnin:" .. tostring(key), kind = "quest", details = allTitles(quests),
         why = L["Completed quests give their XP only when you hand them in."] }
       if not first.place then
         s.priority = 70
@@ -115,7 +123,7 @@ ns.RegisterRule({
     local n = (classPts or 0) + (specPts or 0)
     if not has or n <= 0 then return {} end
     return { {
-      id = "talents", kind = "talent", priority = 95,
+      id = "talents", kind = "talent", priority = 95, action = { open = "talents" },
       what = string.format(L["You have %s."], ns.Count(n, "unspent talent point")),
       why = L["Open your talents and spend them: an unspent point is power you are not using."],
     } }
@@ -137,7 +145,8 @@ ns.RegisterRule({
     end
     if total == 0 or free > 4 then return {} end
     return { {
-      id = "bags", kind = "bags", priority = 65,
+      -- with 0 free slots loot is being lost right now
+      id = "bags", kind = "bags", priority = free == 0 and 86 or 65, action = { open = "bags" },
       what = string.format(L["Bags almost full: %s of %d."], ns.Count(free, "free slot"), total),
       why = L["With full bags you start leaving loot behind. Sell or destroy grey items."],
     } }
@@ -164,7 +173,8 @@ ns.RegisterRule({
     local xp = xpMax > 0 and string.format(L[" You are at %d%% of level %d."],
       math.floor(UnitXP("player") / xpMax * 100), lvl) or ""
     return { {
-      id = "zone:" .. best, kind = "zone", priority = 50,
+      id = "zone:" .. best, kind = "zone", priority = 50, details = allTitles(quests),
+      action = { open = "map", arg = ns.ZoneMapID(best) },
       what = string.format(L["Keep questing in %s: %s at your level (%s)."],
         best, ns.Count(#quests, "open quest"), titles(quests, 3)),
       why = L["Most of your active objectives near your level are there, so the least travel per XP."] .. xp,

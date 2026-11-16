@@ -30,6 +30,9 @@ local RO = {
     "Schimba munitia: cumpara %s (nivel %d) in loc de %s.",
   ["%s sells it on your current map."] = "%s o vinde pe harta ta.",
   ["arrows"] = "sageti",
+  ["Visit your class trainer: %s (%s)."] = "Mergi la trainerul de clasa: %s (%s).",
+  ["New ranks are stronger versions of spells you already use, and trainers teach them for a small fee."] =
+    "Rangurile noi sunt variante mai puternice ale vrajilor pe care le folosesti deja, iar trainerul le preda pe bani putini.",
   ["bullets"] = "gloante",
   -- main window, chat
   ["Wowish - what to do now"] = "Wowish - ce fac acum",
@@ -38,7 +41,6 @@ local RO = {
   ["Nothing urgent right now."] = "Nimic urgent acum.",
   ["Tips appear here when something needs your attention."] =
     "Sfaturile apar aici cand ceva are nevoie de atentia ta.",
-  ["Hidden tips come back when things change."] = "Sfaturile ascunse revin cand se schimba ceva.",
   ["%s, level %d - %s"] = "%s, nivel %d - %s",
   ["not updated yet"] = "neactualizat inca",
   ["updated just now"] = "actualizat acum",
@@ -58,8 +60,8 @@ local RO = {
   ["%s. #1: %s (/wowish)"] = "%s. #1: %s (/wowish)",
   -- welcome
   ["Welcome to Wowish"] = "Bun venit in Wowish",
-  ["Wowish looks at your character when you are out of combat and tells you the few things worth doing next: quests ready to hand in, unspent talent points, full bags, where to quest, and (for Hunters) ammo."] =
-    "Wowish se uita la personajul tau cand nu esti in lupta si iti spune putinele lucruri care merita facute acum: questuri de predat, puncte de talent necheltuite, bagaje pline, unde sa faci questuri si (pentru Hunteri) munitia.",
+  ["Wowish looks at your character when you are out of combat and tells you the few things worth doing next: quests ready to hand in, new spells at your trainer, unspent talent points, full bags, where to quest, and (for Hunters) ammo."] =
+    "Wowish se uita la personajul tau cand nu esti in lupta si iti spune putinele lucruri care merita facute acum: questuri de predat, vraji noi la trainer, puncte de talent necheltuite, bagaje pline, unde sa faci questuri si (pentru Hunteri) munitia.",
   ["Never acts in combat. Never presses a button or casts anything for you. Waypoints only when you click one."] =
     "Nu face nimic in lupta. Nu apasa niciun buton si nu da nicio vraja in locul tau. Waypoint doar cand dai tu click.",
   ["Optional helpers"] = "Ajutoare optionale",
@@ -83,10 +85,21 @@ local RO = {
   ["Bag space"] = "Loc in bagaje",
   ["Where to quest next"] = "Unde continui questurile",
   ["Hunter: ammo"] = "Hunter: munitie",
+  ["Class trainer"] = "Trainer de clasa",
   ["Window position"] = "Pozitia ferestrei",
   ["Reset"] = "Reseteaza",
   ["Welcome screen"] = "Ecranul de bun venit",
   ["Show"] = "Arata",
+  ["Talents"] = "Talente",
+  ["Spellbook"] = "Vraji",
+  ["Bags"] = "Bagaje",
+  ["Map"] = "Harta",
+  ["Hide this tip. It comes back when things change."] = "Ascunde sfatul. Revine cand se schimba ceva.",
+  ["this window cannot be opened from here; use its key binding."] = "fereastra asta nu se poate deschide de aici; foloseste tasta ei.",
+  ["Show the minimap button"] = "Arata butonul de langa minimap",
+  ["Show the next tip under the minimap"] = "Arata urmatorul sfat sub minimap",
+  ["Left-click: open. Right-click: settings. Drag: move."] = "Click stanga: deschide. Click dreapta: setari. Trage: muta.",
+  ["Open or close Wowish"] = "Deschide sau inchide Wowish",
   ["Labels in this settings page change after /reload."] = "Etichetele din pagina de setari se schimba dupa /reload.",
   ["Open Game Menu > Options > AddOns > Wowish."] = "Deschide Game Menu > Options > AddOns > Wowish.",
 }
@@ -96,11 +109,11 @@ local NOUNS = {
   en = { ["completed quest"] = { "completed quest", "completed quests" }, quest = { "quest", "quests" },
     ["unspent talent point"] = { "unspent talent point", "unspent talent points" },
     ["free slot"] = { "free slot", "free slots" }, ["open quest"] = { "open quest", "open quests" },
-    tip = { "tip", "tips" } },
+    tip = { "tip", "tips" }, ["new spell"] = { "new spell", "new spells" } },
   ro = { ["completed quest"] = { "quest terminat", "questuri terminate" }, quest = { "quest", "questuri" },
     ["unspent talent point"] = { "punct de talent necheltuit", "puncte de talent necheltuite" },
     ["free slot"] = { "slot liber", "sloturi libere" }, ["open quest"] = { "quest deschis", "questuri deschise" },
-    tip = { "sfat", "sfaturi" } },
+    tip = { "sfat", "sfaturi" }, ["new spell"] = { "vraja noua", "vraji noi" } },
 }
 
 function ns.IsRomanian()

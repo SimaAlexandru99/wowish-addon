@@ -21,6 +21,8 @@ describe("common rules", function()
     assert.truthy(ns.frame.events.QUEST_LOG_UPDATE)
     assert.truthy(ns.frame.events.BAG_UPDATE_DELAYED)
     assert.truthy(ns.frame.events.TRAIT_CONFIG_UPDATED)
+    assert.truthy(ns.frame.events.ZONE_CHANGED_NEW_AREA)
+    assert.truthy(ns.frame.events.PLAYER_ENTERING_WORLD)
   end)
 
   describe("quest log", function()
@@ -78,7 +80,10 @@ describe("common rules", function()
       }
       local top = only(ns, "bags")
       assert.matches("4 free slots of 26", top[1].what)
-      mock.bags[0].free = 3
+      assert.equal(65, top[1].priority)
+      mock.bags[0].free, mock.bags[1].free = 0, 0
+      assert.equal(86, only(ns, "bags")[1].priority) -- nothing fits: loot is lost now
+      mock.bags[0].free, mock.bags[1].free = 3, 2
       assert.equal(0, #only(ns, "bags"))
     end)
   end)
@@ -93,6 +98,7 @@ describe("common rules", function()
       local top = only(ns, "zone")
       assert.matches("Keep questing in The Barrens: 2 open quest", top[1].what)
       assert.matches("50%% of level 21", top[1].why)
+      assert.same({ open = "map", arg = 1413 }, top[1].action) -- The Barrens on the player's continent
     end)
 
     it("never suggests dungeon, raid, PvP or profession quests", function()

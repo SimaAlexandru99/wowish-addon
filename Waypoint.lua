@@ -3,10 +3,20 @@
 -- Copyright (C) 2026 Wowish authors. License: GPL-3.0-or-later (see LICENSE).
 local _, ns = ...
 
-local tomtomUid, nativeSet
+local tomtomUid, nativePlace -- what we set; nativePlace = { map, x, y }
 
 function ns.FormatPlace(place)
   return string.format("%s %.1f, %.1f", ns.MapName(place.map), place.x * 100, place.y * 100)
+end
+
+-- Is the client's user waypoint still the one we placed? (The player may have moved or replaced it.)
+local function isOurs(p)
+  if not C_Map.GetUserWaypoint then return true end -- cannot tell: keep the old behaviour
+  local cur = C_Map.GetUserWaypoint()
+  local pos = cur and cur.position
+  if not (pos and pos.GetXY) or cur.uiMapID ~= p.map then return false end
+  local x, y = pos:GetXY()
+  return math.abs(x - p.x) < 1e-3 and math.abs(y - p.y) < 1e-3
 end
 
 function ns.ClearWaypoint()
@@ -15,11 +25,11 @@ function ns.ClearWaypoint()
     TomTom:RemoveWaypoint(tomtomUid)
     cleared = true
   end
-  if nativeSet and C_Map and C_Map.ClearUserWaypoint then
+  if nativePlace and C_Map and C_Map.ClearUserWaypoint and isOurs(nativePlace) then
     C_Map.ClearUserWaypoint() -- only the one we set; never touch a waypoint the player placed
     cleared = true
   end
-  tomtomUid, nativeSet = nil, false
+  tomtomUid, nativePlace = nil, nil
   return cleared
 end
 
@@ -31,14 +41,14 @@ function ns.SetWaypoint(place, title)
     tomtomUid = TomTom:AddWaypoint(place.map, place.x, place.y, {
       title = title, from = "Wowish", persistent = false, minimap = true, world = true, crazy = true,
     })
-    return "tomtom"
+    if tomtomUid then return "tomtom" end -- TomTom refused (e.g. unknown map): try the native pin
   end
   local M = C_Map
   if M and M.SetUserWaypoint and UiMapPoint and UiMapPoint.CreateFromCoordinates
       and (not M.CanSetUserWaypointOnMap or M.CanSetUserWaypointOnMap(place.map)) then
     local ok = pcall(M.SetUserWaypoint, UiMapPoint.CreateFromCoordinates(place.map, place.x, place.y))
     if ok then
-      nativeSet = true
+      nativePlace = { map = place.map, x = place.x, y = place.y }
       if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then
         pcall(C_SuperTrack.SetSuperTrackedUserWaypoint, true)
       end

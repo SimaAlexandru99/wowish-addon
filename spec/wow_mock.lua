@@ -9,6 +9,7 @@ function mock.reset()
 
   _G.CreateFrame = function(_, name, _, template)
     local f = mock.widget({ template = template })
+    if template == "UIPanelScrollFrameTemplate" then f.ScrollBar = mock.widget() end -- as the real template
     if name then _G[name] = f end
     mock.frames[#mock.frames + 1] = f
     return f
@@ -16,6 +17,18 @@ function mock.reset()
   mock.chat = {}
   _G.DEFAULT_CHAT_FRAME = { AddMessage = function(_, msg) mock.chat[#mock.chat + 1] = msg end }
   _G.UIParent = mock.widget()
+  _G.Minimap = mock.widget({ width = 140 })
+  mock.tooltip = {}
+  _G.GameTooltip = mock.widget({ AddLine = function(_, text) mock.tooltip[#mock.tooltip + 1] = text end })
+  mock.cursor = { 0, 0 }
+  mock.opened = {} -- game windows opened by tip buttons
+  _G.PlayerSpellsUtil = {
+    ToggleClassTalentFrame = function() table.insert(mock.opened, "talents") end,
+    ToggleSpellBookFrame = function() table.insert(mock.opened, "spellbook") end,
+  }
+  _G.OpenAllBags = function() table.insert(mock.opened, "bags") end
+  _G.OpenWorldMap = function(map) table.insert(mock.opened, "map:" .. tostring(map)) end
+  _G.GetCursorPosition = function() return mock.cursor[1], mock.cursor[2] end
   _G.UISpecialFrames = {}
   _G.SlashCmdList = {}
   _G.SLASH_WOWISH1 = nil
@@ -49,6 +62,8 @@ function mock.reset()
   _G.C_SettingsUtil = { OpenSettingsPanel = function(id) mock.openedCategory = id end }
   _G.securecallfunction = function(fn, ...) return fn(...) end
   _G.C_Timer = { After = function(_, fn) mock.timers[#mock.timers + 1] = fn end }
+  mock.reported = {} -- errors handed to geterrorhandler(), as BugGrabber would see them
+  _G.geterrorhandler = function() return function(err) mock.reported[#mock.reported + 1] = tostring(err) end end
   _G.InCombatLockdown = function() return mock.combat end
   _G.UnitAffectingCombat = function() return mock.combat end
 
@@ -86,8 +101,13 @@ function mock.reset()
   }
   -- Character: class, faction, equipped ranged weapon. mock.items[id] = { classID, subClassID }.
   mock.class, mock.faction, mock.ranged = "HUNTER", "Horde", nil
-  mock.items = { [3036] = { 2, 2 }, [2511] = { 2, 3 }, [5000] = { 2, 18 }, [2947] = { 2, 16 } }
-  _G.UnitClass = function() return mock.class, mock.class end
+  mock.items = { [3036] = { 2, 2 }, [2511] = { 2, 3 }, [5000] = { 2, 18 }, [2947] = { 2, 16 },
+    [15997] = { 6, 3 }, [18042] = { 6, 2 } } -- Thorium Shells (bullet), Thorium Headed Arrow
+  mock.classID, mock.raceID, mock.known = 3, 2, {} -- Hunter, Orc; mock.known[spellID] = true
+  _G.UnitClass = function() return mock.class, mock.class, mock.classID end
+  _G.UnitRace = function() return "Orc", "Orc", mock.raceID end
+  _G.C_SpellBook = { IsSpellKnown = function(id) return mock.known[id] == true end }
+  _G.C_Spell = { GetSpellName = function() return nil end } -- not cached: the data name is used
   _G.UnitFactionGroup = function() return mock.faction, mock.faction end
   _G.INVSLOT_RANGED = 18
   _G.GetInventoryItemID = function(_, slot) if slot == 18 then return mock.ranged end end
@@ -114,10 +134,23 @@ function mapAPI()
       if not mock.playerX then return nil end
       return { GetXY = function() return mock.playerX, mock.playerY end }
     end,
-    GetMapInfo = function(map) return mock.mapNames[map] and { name = mock.mapNames[map] } end,
+    GetMapInfo = function(map)
+      if map == 1414 then return { name = "Kalimdor", mapType = 2 } end
+      return mock.mapNames[map] and { name = mock.mapNames[map], mapType = 3, parentMapID = 1414 }
+    end,
+    GetMapChildrenInfo = function(map)
+      if map ~= 1414 then return {} end
+      local out = {}
+      for id, name in pairs(mock.mapNames) do out[#out + 1] = { mapID = id, name = name } end
+      return out
+    end,
     CanSetUserWaypointOnMap = function() return mock.canWaypoint end,
     SetUserWaypoint = function(point) mock.waypoint = point end,
     ClearUserWaypoint = function() mock.waypoint = nil end,
+    GetUserWaypoint = function()
+      local w = mock.waypoint
+      if w then return { uiMapID = w.map, position = { GetXY = function() return w.x, w.y end } } end
+    end,
   }
   _G.UiMapPoint = { CreateFromCoordinates = function(map, x, y) return { map = map, x = x, y = y } end }
   _G.C_SuperTrack = { SetSuperTrackedUserWaypoint = function(on) mock.superTracked = on end }
@@ -174,6 +207,10 @@ local WIDGET = {
   GetText = function(self) return self.text end,
   SetHeight = function(self, h) self.height = h end,
   GetHeight = function(self) return self.height or 0 end,
+  GetWidth = function(self) return rawget(self, "width") or 0 end,
+  GetCenter = function() return 0, 0 end,
+  GetEffectiveScale = function() return 1 end,
+  IsMouseOver = function() return false end,
   SetScale = function(self, s) self.scale = s end,
   SetPoint = function(self, ...) self.point = { ... } end,
   GetPoint = function(self) return unpack(self.point or { "CENTER", nil, "CENTER", 0, 0 }) end,
