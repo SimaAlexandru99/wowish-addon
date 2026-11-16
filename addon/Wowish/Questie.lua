@@ -46,11 +46,8 @@ local function uiMapFor(areaId)
   return map ~= 0 and map or nil -- 0 = QuestieDB hides this area on purpose
 end
 
-local function finisher(questID)
-  local fin = lib.Quest.finishedBy(questID)
-  local npc, obj = fin and fin[1] and fin[1][1], fin and fin[2] and fin[2][1]
-  local entity, id = npc and lib.Npc or obj and lib.Object, npc or obj
-  if not entity then return nil, "unknown" end
+-- One NPC/object -> { map, x, y, name } when it has exactly one spawn outside instances.
+local function place(entity, id)
   local name = entity.name(id)
   local pts = {}
   for area, coords in pairs(entity.spawns(id) or {}) do
@@ -64,12 +61,38 @@ local function finisher(questID)
   return { map = map, x = pts[1][2] / 100, y = pts[1][3] / 100, name = name }
 end
 
+local function finisher(questID)
+  local fin = lib.Quest.finishedBy(questID)
+  local npc, obj = fin and fin[1] and fin[1][1], fin and fin[2] and fin[2][1]
+  if npc then return place(lib.Npc, npc) end
+  if obj then return place(lib.Object, obj) end
+  return nil, "unknown"
+end
+
+-- Vendors of itemID friendly to faction ("Horde"/"Alliance") that have one known place.
+local function vendors(itemID, faction)
+  local letter, out = faction:sub(1, 1), {}
+  for _, npc in ipairs(lib.Item.vendors(itemID) or {}) do
+    if (lib.Npc.friendlyToFaction(npc) or ""):find(letter, 1, true) then
+      local p = place(lib.Npc, npc)
+      if p then out[#out + 1] = p end
+    end
+  end
+  return out
+end
+
+function ns.ItemVendors(itemID, faction)
+  if not ns.Questie() then return {} end
+  local ok, list = pcall(vendors, itemID, faction)
+  return ok and list or {}
+end
+
 -- Where to hand in questID: { map = uiMapId, x, y (0..1), name } or nil, reason, name.
 function ns.QuestFinisher(questID)
   if not ns.Questie() then return nil, "noquestie" end
-  local ok, place, reason, name = pcall(finisher, questID)
+  local ok, where, reason, name = pcall(finisher, questID)
   if not ok then return nil, "error" end -- a QuestieDB change must not break the turn-in advice
-  return place, reason, name
+  return where, reason, name
 end
 
 function ns.MapName(map)

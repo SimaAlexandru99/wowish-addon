@@ -46,6 +46,25 @@ function mock.reset()
       local b = mock.bags[bag] or {}
       return b.free or 0, b.family or 0
     end,
+    GetContainerItemInfo = function(bag, slot)
+      local id = ((mock.bags[bag] or {}).items or {})[slot]
+      return id and { itemID = id, stackCount = 200 } or nil
+    end,
+  }
+  -- Character: class, faction, equipped ranged weapon. mock.items[id] = { classID, subClassID }.
+  mock.class, mock.faction, mock.ranged = "HUNTER", "Horde", nil
+  mock.items = { [3036] = { 2, 2 }, [2511] = { 2, 3 }, [5000] = { 2, 18 }, [2947] = { 2, 16 } }
+  _G.UnitClass = function() return mock.class, mock.class end
+  _G.UnitFactionGroup = function() return mock.faction, mock.faction end
+  _G.INVSLOT_RANGED = 18
+  _G.GetInventoryItemID = function(_, slot) if slot == 18 then return mock.ranged end end
+  _G.Enum = { ItemClass = { Weapon = 2 }, ItemWeaponSubclass = { Bows = 2, Guns = 3, Crossbow = 18, Thrown = 16 } }
+  _G.C_Item = {
+    GetItemInfoInstant = function(id)
+      local it = mock.items[id]
+      if it then return id, nil, nil, nil, nil, it[1], it[2] end
+    end,
+    GetItemNameByID = function() return nil end, -- not cached yet: addon falls back to its own name
   }
   _G.LibQuestieDB = nil
   mapAPI()
@@ -74,11 +93,12 @@ end
 
 -- LibQuestieDB stand-in. quests[id] = { npc = id } | { object = id }; npcs/objects[id] = { name, spawns }.
 -- Zone tables are Lua source strings, as QuestieDB ships them. areaIds: 17 -> 1413, 331 -> 1440, 1638 -> 1456.
-function mock.questieDB(quests, npcs, objects, contractOk)
+function mock.questieDB(quests, npcs, objects, contractOk, itemVendors)
   local function entity(rows)
     return {
       name = function(id) return (rows[id] or {}).name end,
       spawns = function(id) return (rows[id] or {}).spawns end,
+      friendlyToFaction = function(id) return (rows[id] or {}).friendly end,
     }
   end
   _G.LibQuestieDB = {
@@ -90,6 +110,7 @@ function mock.questieDB(quests, npcs, objects, contractOk)
     end },
     Npc = entity(npcs or {}),
     Object = entity(objects or {}),
+    Item = { vendors = function(id) return (itemVendors or {})[id] end },
     Support = { Get = function() return { private = {
       areaIdToUiMapId = "return { [17] = 1413, [331] = 1440, [1638] = 1456, [400] = 999 }",
       areaIdToUiMapIdOverride = "return { [400] = 0 }",

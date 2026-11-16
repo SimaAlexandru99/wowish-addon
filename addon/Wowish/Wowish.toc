@@ -11,5 +11,6 @@ Locale.lua
 Questie.lua
 Waypoint.lua
 RulesCommon.lua
+RulesHunter.lua
 Wowish_Data.lua
 Wowish.lua
