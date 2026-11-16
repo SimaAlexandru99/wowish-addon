@@ -1,5 +1,5 @@
 local mock = require("spec.wow_mock")
-local CORE = { "addon/Wowish/Core.lua" }
+local CORE = { "Core.lua" }
 
 local function rule(id, list, extra)
   local r = { id = id, evaluate = function() return list end }

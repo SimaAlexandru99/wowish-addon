@@ -1,49 +1,39 @@
-# Wowish — DESIGN (faza 0, prototip privat)
+# Wowish — design
 
-**Scop:** addon pasiv pentru WoW Forever (1.60.1, TOC 16001) care, în afara luptei, spune „ce fac acum”
-pe baza stării personajului (nu ghid liniar) și poate pune un waypoint în TomTom la cerere.
+**Goal:** a passive WoW Forever addon (1.60.1, Interface 16001) that, out of combat, tells the player the few
+things worth doing next for their character, and sets a waypoint only when asked.
 
-## Arhitectură
+## Architecture (all in game, no external tools)
 ```
-joc ──SavedVariables──► wow/wow_export.py ──► char.json
-                                              │
-QuestieDB (local, doar citit) ──► questie_local.py
-items_20-30_forever.md ─────────────────────► wowish_engine.py ──► data/suggestions.json
-                                                                       │
-                                                         gen_data.py ──► addon/Wowish/Wowish_Data.lua
-                                                                       │
-                                     în joc: Wowish.lua ─ /wowish, /wowish go N ─► TomTom:AddWaypoint
+client events ──► Core.lua: throttled (1 s), never in combat ──► rules ──► top 5 ──► UI.lua window / login line
+                                                                  │
+               RulesCommon.lua (turn-ins, talents, bags, next zone), RulesHunter.lua (ammo)
+                                                                  │
+         Questie.lua ── optional ──► LibQuestieDB (QuestieDB addon, contract 4): turn-in NPC, ammo vendors
+         Waypoint.lua: TomTom ► native user waypoint (C_Map + C_SuperTrack) ► coordinates in chat
+         Welcome.lua (first login), SettingsPanel.lua (Options > AddOns > Wowish), Locale.lua (English / Romanian)
 ```
-- **Faza 0:** motorul de reguli e în Python; addonul doar afișează datele generate (vechimea lor e vizibilă).
-- **Țintă:** aceleași reguli ca tabele Lua în addon, evaluate pe API-ul clientului (C_QuestLog, C_Traits,
-  C_SkillInfo, bags) la evenimente în afara luptei. Python rămâne pentru date statice (iteme, plan talente).
 
-## Schema unei reguli
-| câmp | sens |
-|---|---|
-| `id` | stabil, ex. `a_turnin`, `d_ammo` |
-| `when` | condiție pe starea personajului (câmpuri char.json: `character.level`, `quest_log.current.quests[].complete`, `talents.unspent_points`, `bags[]`, `skills[]`, `equipment.ranged`) |
-| `priority` | 0–100; ordonare descrescătoare; max 2 sfaturi „predă quest” în top 5 |
-| `what` / `why` | text scris de noi: ce faci + de ce contează |
-| `waypoint` | opțional `{map (uiMapId), x, y (0..1), title}`; **doar** din date locale verificabile, altfel `null` + `waypoint_status = "lipsește coordonate: …"` |
-| `sources` | de unde vine fiecare fapt (câmp char.json, fișier local) |
+## Rule contract
+`ns.RegisterRule({ id, events, maxInTop?, evaluate })`. `evaluate()` only reads client state and returns
+`{ id, kind, priority 0-100, what, why, waypoint? }`. Core sorts by priority, applies `maxInTop`, keeps 5,
+isolates a failing rule with `pcall`, and skips rules the player turned off (`WowishDB.rules[id] == false`).
 
-Reguli faza 0 (Hunter 20–30): a) quest-uri gata de predat, grupate pe hartă; b) puncte de talent
-necheltuite / următorul punct din planul 22–30; c) upgrade ranged (quest > vendor > drop cu rată mare,
-exclude quest-uri deja făcute); d) muniție nouă la 25; e) Fishing doar dacă trainerul e în drum;
-f) zona cu cele mai multe quest-uri deschise la nivelul tău; g) bagaje pline / bancă necitită.
+| rule | priority | source |
+|---|---|---|
+| talents | 95 | `C_ClassTalents.HasUnspentTalentPoints` |
+| turnin | 90 on your map, 70 place unknown, 68 on the way, 60 elsewhere; max 2 | `C_QuestLog` + QuestieDB finisher |
+| ammo (Hunter) | 88 none of the right type, 85 outdated | weapon subclass, own ammo table, QuestieDB vendors |
+| bags | 65 at 4 free regular slots or fewer | `C_Container`, bag family 0 only |
+| zone | 50 | quest log headers within ±3 levels, skips dungeon/raid/PvP/profession tags |
 
-## Coordonate
-QuestieDB Forever („baked”): fiecare entitate e în TOC ca `## X-<Npc|Quest|Item|Object>-<id>-<câmp>: base64(CBOR)`;
-NPC câmp 7 = spawns `{areaId: [[x,y],…]}` în procente; `areaIdToUiMapId.lua` dă uiMapId pentru TomTom.
-Folosim un punct doar dacă entitatea are **un singur** spawn. Corecțiile statice sunt deja incluse în TOC.
-Datele QuestieDB nu se copiază în repo (licență ambiguă); în faza 0 doar punctele folosite ajung în fișierele generate (private).
+## Locations
+Only from QuestieDB at run time, only for an NPC/object with exactly one spawn outside instances; otherwise the
+tip has no waypoint. Nothing from QuestieDB is copied into the repo or the package.
 
-## Ce NU face
-- Nimic în luptă: fereastra se ascunde la `PLAYER_REGEN_DISABLED`, comenzile refuză dacă
-  `InCombatLockdown()`/`UnitAffectingCombat("player")`. Fără „next best action”, fără rotație.
-- Fără automatizare de input (fără CastSpell/UseAction/secure buttons), fără rețea, fără scriere în alte addonuri.
-- Waypoint doar la comanda explicită `/wowish go N`, ne-persistent.
-- Text propriu; nu copiem ghiduri (Icy Veins, Wowhead, Maxroll, Guidelime).
+## Never
+Nothing in combat (window hides on `PLAYER_REGEN_DISABLED`, commands refuse), no input automation
+(no CastSpell/UseAction/secure buttons), no network, no persistent waypoints, no pop-ups except the one-time
+welcome. Own wording only; no text from guides.
 
-Licență cod: GPL-3.0-or-later.
+License: GPL-3.0-or-later.

@@ -1,8 +1,8 @@
 local mock = require("spec.wow_mock")
-local FILES = { "addon/Wowish/Core.lua", "addon/Wowish/Locale.lua", "addon/Wowish/Questie.lua",
-  "addon/Wowish/Waypoint.lua", "addon/Wowish/RulesCommon.lua", "addon/Wowish/RulesHunter.lua",
-  "addon/Wowish/UI.lua", "addon/Wowish/Welcome.lua",
-  "addon/Wowish/SettingsPanel.lua" }
+local FILES = { "Core.lua", "Locale.lua", "Questie.lua",
+  "Waypoint.lua", "RulesCommon.lua", "RulesHunter.lua",
+  "UI.lua", "Welcome.lua",
+  "SettingsPanel.lua" }
 
 local function slash(msg) SlashCmdList.WOWISH(msg) end
 

@@ -1,46 +1,29 @@
-# Wowish (faza 0 — prototip privat)
+# Wowish
 
-Addon-consilier pentru WoW Forever: în afara luptei îți arată top 5 sfaturi bazate pe personaj și poate
-pune waypoint în TomTom. Design: `DESIGN.md`.
+A small, passive advisor for **WoW Forever** (1.60.1). Out of combat it shows the few things worth doing next
+for your character:
 
-## Rulare
-```bash
-cd ~/projects/wowish
-export WOWISH_DATA_DIR=~/.hermes/workspace/wow   # implicit; date private ale jucătorului
-# opțional: export WOWISH_ADDONS_DIR=".../_forever_/Interface/AddOns"  # implicit: instalarea din C:\Program Files (x86)
-python3 "$WOWISH_DATA_DIR/wow_export.py"     # opțional: char.json proaspăt din SavedVariables
-python3 wowish_engine.py                # -> data/suggestions.json (top 5 + toate sfaturile)
-python3 gen_data.py                     # -> addon/Wowish/Wowish_Data.lua
-python3 test/test_wowish.py             # teste
-```
-Opțiuni engine: `--char PATH` (implicit: cel mai nou dintre `$WOWISH_DATA_DIR/char.json` și `char_msi.json`
-după `agent_export.timestamp`), `--items PATH`, `--out PATH`, `--no-questie` (fără coordonate).
-`python3 questie_local.py quest=874 npc=3388` = lookup manual în QuestieDB local.
+- quests ready to hand in, grouped by where you hand them in;
+- unspent talent points;
+- bags almost full;
+- where to keep questing (never a dungeon or battleground);
+- Hunters: vendor ammo that matches your weapon and level.
 
-În joc (după copiere manuală a `addon/Wowish/` în AddOns, **doar cu GO**):
-- `/wowish` — fereastra (mutabilă, ESC/X închide) cu top 5 și vechimea datelor
-- `/wowish go N` — waypoint TomTom pentru sfatul N (dacă are coordonate și TomTom e încărcat)
-- `/wowish clear` — șterge waypoint-ul Wowish
-- la login: un rezumat de o linie în chat (local)
+It never acts in combat, never presses a button or casts anything for you, and sets a waypoint only when you
+click one. English and Romanian.
 
-## Fișiere
-| fișier | rol |
-|---|---|
-| `wowish_engine.py` | reguli Hunter 20–30 → `data/suggestions.json` |
-| `questie_local.py` | cititor read-only pentru QuestieDB Forever (TOC baked, CBOR) + areaId→uiMapId |
-| `gen_data.py` | `suggestions.json` → `Wowish_Data.lua` (tabel Lua, text ASCII) |
-| `addon/Wowish/` | `Wowish.toc` (16001, OptionalDeps TomTom), `Wowish.lua`, `Wowish_Data.lua` (generat) |
-| `test/test_wowish.py` | py_compile, personaj real, personaj fals lvl 25, roundtrip Lua, lua_check, gărzi addon |
+## Use
+- `/wowish` or the Addon Compartment (addon menu by the minimap): open/close the window.
+- `/wowish go N`: waypoint to tip N. `/wowish clear`: remove it. `/wowish welcome`: the welcome screen.
+- Options > AddOns > Wowish: language, login line, window size, which tips to show.
 
-## Limitări
-- Prototip. Datele sunt generate în afara jocului; sfaturile sunt cât de vechi e ultimul export (`/reload`/logout).
-- **Addonul nu a rulat în joc.** Nu există interpretor Lua instalat: Lua e verificat doar structural
-  (`$WOWISH_DATA_DIR/test/lua_check.py`) și prin parsarea datelor generate cu `$WOWISH_DATA_DIR/lua_sv.py`.
-- Template-urile UI (`BasicFrameTemplateWithInset`, `UIParent`) sunt cele folosite de HuntersHandbook pe Forever;
-  API TomTom verificat în sursa TomTom v4.4.1 instalată (`core/waypoints.lua`), nu în joc.
-- Coordonatele vin din QuestieDB local; nu sunt verificate în joc. Sanity check: NPC-urile din Crossroads
-  cad lângă poziția exportată a jucătorului (1413: 51.9, 30.4).
-- Planul de talente e regula dată de Sima; nodurile neînvățate nu apar în export, deci numele lor nu sunt verificate.
-- Textul în joc e fără diacritice (fontul implicit poate să nu aibă ș/ț — netestat).
-- `Wowish_Data.lua` și `data/` conțin date private (nume personaj, coordonate din QuestieDB): nu se publică.
-- Licență: GPL-3.0-or-later (`LICENSE`).
+## Optional helpers
+- **QuestieDB**: adds where to go (turn-in NPCs, ammo vendors). Read at run time; nothing is copied.
+- **TomTom**: waypoints use its arrow; without it, the game's own map pin.
+
+## Development
+Lua 5.1 with busted and luacheck: `luacheck *.lua spec && busted`. Design: `DESIGN.md`. Releases are built by
+the BigWigs packager from `v*` tags.
+
+## License
+GPL-3.0-or-later (`LICENSE`).

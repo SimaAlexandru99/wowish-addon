@@ -1,6 +1,6 @@
 std = "lua51"
 max_line_length = 120
-exclude_files = { "addon/Wowish/Wowish_Data.lua", ".luarocks", "lua_modules" }
+exclude_files = { "addon", ".luarocks", "lua_modules", ".release" }
 
 -- Globals the addon defines (SavedVariables, slash command glue).
 globals = { "WowishDB", "SLASH_WOWISH1", "SlashCmdList", "UISpecialFrames", "Wowish_OnAddonCompartmentClick" }
@@ -17,6 +17,6 @@ read_globals = {
   "securecallfunction",
 }
 
-files["addon/Wowish/Locale.lua"] = { max_line_length = false } -- long translated sentences
-files["addon/Wowish/Welcome.lua"] = { max_line_length = false } -- whole sentences are lookup keys
+files["Locale.lua"] = { max_line_length = false } -- long translated sentences
+files["Welcome.lua"] = { max_line_length = false } -- whole sentences are lookup keys
 files["spec/**/*.lua"] = { std = "+busted", globals = { "_G" } }

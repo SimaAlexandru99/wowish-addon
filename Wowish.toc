@@ -1,8 +1,9 @@
 ## Interface: 16001
 ## Title: Wowish
-## Notes: Sfaturi in afara luptei pe baza personajului (prototip privat, date generate extern)
+## Notes: Out-of-combat advice: what is worth doing next for your character.
 ## Author: Sima
-## Version: 0.0.1-proto
+## Version: @project-version@
+## Category: Quests
 ## OptionalDeps: TomTom, QuestieDB
 ## X-License: GPL-3.0-or-later
 ## SavedVariables: WowishDB
