@@ -3,7 +3,6 @@
 -- Passive: reads Wowish_Data (generated outside the game), shows text, optionally sets a
 -- TomTom waypoint on explicit command. No input automation, nothing runs in combat.
 
-local ADDON = ...
 local PREFIX = "|cff33ff99Wowish|r: "
 local frame, textFS
 local currentUid -- TomTom waypoint table returned by TomTom:AddWaypoint
@@ -115,7 +114,8 @@ local function go(n)
   local w = s.waypoint
   if not w then say("sfatul " .. n .. " nu are coordonate (" .. tostring(s.waypoint_status) .. ").") return end
   if not (TomTom and TomTom.AddWaypoint) then
-    say(string.format("TomTom nu e incarcat. Coordonate: %s %.1f, %.1f", tostring(w.zone or w.map), w.x * 100, w.y * 100))
+    say(string.format("TomTom nu e incarcat. Coordonate: %s %.1f, %.1f",
+      tostring(w.zone or w.map), w.x * 100, w.y * 100))
     return
   end
   clearWaypoint(true)
@@ -123,7 +123,8 @@ local function go(n)
     title = w.title, from = "Wowish", persistent = false,
     minimap = true, world = true, crazy = true,
   })
-  say(string.format("waypoint %d: %s (%s %.1f, %.1f)", n, tostring(w.title), tostring(w.zone or w.map), w.x * 100, w.y * 100))
+  say(string.format("waypoint %d: %s (%s %.1f, %.1f)", n, tostring(w.title),
+    tostring(w.zone or w.map), w.x * 100, w.y * 100))
 end
 
 local function onSlash(msg)

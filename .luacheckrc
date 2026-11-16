@@ -1,0 +1,15 @@
+std = "lua51"
+max_line_length = 120
+exclude_files = { "addon/Wowish/Wowish_Data.lua", ".luarocks", "lua_modules" }
+
+-- Globals the addon defines (SavedVariables, slash command glue).
+globals = { "WowishDB", "SLASH_WOWISH1", "SlashCmdList", "UISpecialFrames" }
+
+-- WoW client API (Mainline family / Forever) the addon reads. Extend when a new call is added.
+read_globals = {
+  "CreateFrame", "C_Timer", "InCombatLockdown", "UnitAffectingCombat", "UnitName",
+  "DEFAULT_CHAT_FRAME", "UIParent", "TomTom", "time",
+  "Wowish_Data", -- prototype data file, removed in slice 6
+}
+
+files["spec/**/*.lua"] = { std = "+busted", globals = { "_G" } }

@@ -5,5 +5,7 @@
 ## Version: 0.0.1-proto
 ## OptionalDeps: TomTom
 ## X-License: GPL-3.0-or-later
+## SavedVariables: WowishDB
+Core.lua
 Wowish_Data.lua
 Wowish.lua
