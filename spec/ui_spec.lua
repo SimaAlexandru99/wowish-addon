@@ -134,6 +134,7 @@ describe("UI", function()
       ns.Go = function() error("boom") end
       slash("go 1")
       assert.matches("error: .*boom", mock.lastChat())
+      assert.matches("boom", mock.reported[1])
     end)
   end)
 

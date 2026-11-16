@@ -81,6 +81,6 @@ end
 local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN")
 events:SetScript("OnEvent", function()
-  local ok, err = pcall(ns.RegisterSettings)
+  local ok, err = xpcall(ns.RegisterSettings, ns.report)
   if not ok then ns.Say("settings: " .. tostring(err)) end -- the addon still works without its page
 end)

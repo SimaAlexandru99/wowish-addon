@@ -60,6 +60,24 @@ describe("Core", function()
       assert.equal(1, #top)
       assert.equal("k", top[1].id)
       assert.matches("boom", ns.errors.broken)
+      assert.equal(1, #mock.reported) -- BugSack sees it too
+      assert.matches("boom", mock.reported[1])
+    end)
+
+    it("reports a failing listener and still runs the others", function()
+      local second
+      ns.OnSuggestionsUpdated(function() error("ui broke") end)
+      ns.OnSuggestionsUpdated(function() second = true end)
+      ns.Evaluate()
+      assert.is_true(second)
+      assert.matches("ui broke", mock.reported[1])
+    end)
+
+    it("survives an error handler that itself fails", function()
+      _G.geterrorhandler = function() return function() error("handler broke") end end
+      ns.RegisterRule({ id = "broken", evaluate = function() error("boom") end })
+      ns.RegisterRule(rule("ok", { { id = "k", priority = 1 } }))
+      assert.equal("k", ns.Evaluate()[1].id)
     end)
 
     it("notifies listeners with the new list", function()

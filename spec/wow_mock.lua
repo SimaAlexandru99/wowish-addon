@@ -49,6 +49,8 @@ function mock.reset()
   _G.C_SettingsUtil = { OpenSettingsPanel = function(id) mock.openedCategory = id end }
   _G.securecallfunction = function(fn, ...) return fn(...) end
   _G.C_Timer = { After = function(_, fn) mock.timers[#mock.timers + 1] = fn end }
+  mock.reported = {} -- errors handed to geterrorhandler(), as BugGrabber would see them
+  _G.geterrorhandler = function() return function(err) mock.reported[#mock.reported + 1] = tostring(err) end end
   _G.InCombatLockdown = function() return mock.combat end
   _G.UnitAffectingCombat = function() return mock.combat end
 

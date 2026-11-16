@@ -83,15 +83,15 @@ end
 
 function ns.ItemVendors(itemID, faction)
   if not ns.Questie() then return {} end
-  local ok, list = pcall(vendors, itemID, faction)
+  local ok, list = xpcall(function() return vendors(itemID, faction) end, ns.report)
   return ok and list or {}
 end
 
 -- Where to hand in questID: { map = uiMapId, x, y (0..1), name } or nil, reason, name.
 function ns.QuestFinisher(questID)
   if not ns.Questie() then return nil, "noquestie" end
-  local ok, where, reason, name = pcall(finisher, questID)
-  if not ok then return nil, "error" end -- a QuestieDB change must not break the turn-in advice
+  local ok, where, reason, name = xpcall(function() return finisher(questID) end, ns.report)
+  if not ok then return nil, "error" end -- reported; a QuestieDB change must not break the turn-in advice
   return where, reason, name
 end
 

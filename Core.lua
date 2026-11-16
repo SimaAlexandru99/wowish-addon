@@ -61,14 +61,23 @@ local function byPriority(a, b)
   return a.id < b.id
 end
 
+-- Hand an error to the client's error handler (BugSack/BugGrabber, or the default script error frame)
+-- without letting it stop the caller: one broken rule or listener must not hide the others.
+local function report(err)
+  local handler = geterrorhandler and geterrorhandler()
+  if handler then pcall(handler, err) end
+  return err
+end
+ns.report = report
+
 function ns.Evaluate()
   local all = {}
   ns.errors = {}
   for _, rule in ipairs(ns.rules) do
     if not (ns.db and ns.db.rules[rule.id] == false) then
-      local ok, res = pcall(rule.evaluate)
+      local ok, res = xpcall(rule.evaluate, report)
       if not ok then
-        ns.errors[rule.id] = tostring(res) -- one broken rule must not hide the others
+        ns.errors[rule.id] = tostring(res)
       elseif type(res) == "table" then
         for _, s in ipairs(res) do
           s.rule = rule.id
@@ -90,7 +99,7 @@ function ns.Evaluate()
   end
   ns.suggestions = top
   ns.updatedAt = time()
-  for _, cb in ipairs(ns.callbacks) do pcall(cb, top) end
+  for _, cb in ipairs(ns.callbacks) do xpcall(function() cb(top) end, report) end
   return top
 end
 

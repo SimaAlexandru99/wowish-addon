@@ -224,7 +224,7 @@ end
 
 SLASH_WOWISH1 = "/wowish"
 SlashCmdList.WOWISH = function(msg)
-  local ok, err = pcall(onSlash, msg)
+  local ok, err = xpcall(function() onSlash(msg) end, ns.report)
   if not ok then ns.Say("error: " .. tostring(err)) end
 end
 

@@ -71,6 +71,7 @@ describe("QuestieDB integration", function()
     local place, reason = ns.QuestFinisher(1)
     assert.is_nil(place)
     assert.equal("error", reason)
+    assert.matches("schema changed", mock.reported[1])
   end)
 
   describe("turn-in advice with locations", function()
