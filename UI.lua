@@ -12,6 +12,7 @@ local ICONS = {
   bags = "Interface\\Icons\\INV_Misc_Bag_08",
   ammo = "Interface\\Icons\\INV_Ammo_Arrow_02",
   zone = "Interface\\Icons\\INV_Misc_Map_01",
+  trainer = "Interface\\Icons\\INV_Misc_Book_09",
 }
 
 ns.dismissed = {} -- [suggestion id] = text when hidden; the tip returns once its text changes

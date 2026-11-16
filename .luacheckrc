@@ -10,7 +10,7 @@ read_globals = {
   "CreateFrame", "C_Timer", "InCombatLockdown", "UnitAffectingCombat", "UnitName",
   "UnitLevel", "UnitXP", "UnitXPMax", "C_QuestLog", "C_ClassTalents", "C_Container",
   "C_Map", "C_SuperTrack", "UiMapPoint",
-  "UnitClass", "UnitFactionGroup", "GetInventoryItemID", "INVSLOT_RANGED", "C_Item", "Enum",
+  "UnitClass", "UnitRace", "C_SpellBook", "C_Spell", "IsSpellKnown", "IsPlayerSpell", "UnitFactionGroup", "GetInventoryItemID", "INVSLOT_RANGED", "C_Item", "Enum",
   "DEFAULT_CHAT_FRAME", "UIParent", "TomTom", "time", "strtrim", "geterrorhandler",
   "ButtonFrameTemplate_HidePortrait", "ButtonFrameTemplate_HideButtonBar",
   "Settings", "CreateSettingsButtonInitializer", "MinimalSliderWithSteppersMixin", "C_SettingsUtil",

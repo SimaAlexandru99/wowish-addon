@@ -90,7 +90,11 @@ function mock.reset()
   mock.class, mock.faction, mock.ranged = "HUNTER", "Horde", nil
   mock.items = { [3036] = { 2, 2 }, [2511] = { 2, 3 }, [5000] = { 2, 18 }, [2947] = { 2, 16 },
     [15997] = { 6, 3 }, [18042] = { 6, 2 } } -- Thorium Shells (bullet), Thorium Headed Arrow
-  _G.UnitClass = function() return mock.class, mock.class end
+  mock.classID, mock.raceID, mock.known = 3, 2, {} -- Hunter, Orc; mock.known[spellID] = true
+  _G.UnitClass = function() return mock.class, mock.class, mock.classID end
+  _G.UnitRace = function() return "Orc", "Orc", mock.raceID end
+  _G.C_SpellBook = { IsSpellKnown = function(id) return mock.known[id] == true end }
+  _G.C_Spell = { GetSpellName = function() return nil end } -- not cached: the data name is used
   _G.UnitFactionGroup = function() return mock.faction, mock.faction end
   _G.INVSLOT_RANGED = 18
   _G.GetInventoryItemID = function(_, slot) if slot == 18 then return mock.ranged end end

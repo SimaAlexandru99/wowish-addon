@@ -7,7 +7,7 @@ things worth doing next for their character, and sets a waypoint only when asked
 ```
 client events ──► Core.lua: throttled (1 s), never in combat ──► rules ──► top 5 ──► UI.lua window / login line
                                                                   │
-               RulesCommon.lua (turn-ins, talents, bags, next zone), RulesHunter.lua (ammo)
+               RulesCommon.lua (turn-ins, talents, bags, next zone), RulesHunter.lua (ammo), RulesTrainer.lua
                                                                   │
          Questie.lua ── optional ──► LibQuestieDB (QuestieDB addon, contract 4): turn-in NPC, ammo vendors
          Waypoint.lua: TomTom ► native user waypoint (C_Map + C_SuperTrack) ► coordinates in chat
@@ -23,6 +23,7 @@ isolates a failing rule with `pcall`, and skips rules the player turned off (`Wo
 |---|---|---|
 | talents | 95 | `C_ClassTalents.HasUnspentTalentPoints` |
 | turnin | 90 on your map, 70 place unknown, 68 on the way, 60 elsewhere; max 2 | `C_QuestLog` + QuestieDB finisher |
+| trainer | 80 | own class spells due by level/race (`TrainerData.lua`, from OneForAll), known via `C_SpellBook.IsSpellKnown` |
 | ammo (Hunter) | 88 none of the right type, 85 outdated | weapon subclass, own ammo table, QuestieDB vendors |
 | bags | 65 at 4 free regular slots or fewer | `C_Container`, bag family 0 only |
 | zone | 50 | quest log headers within ±3 levels, skips dungeon/raid/PvP/profession tags |

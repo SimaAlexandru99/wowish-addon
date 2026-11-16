@@ -85,7 +85,7 @@ end
 function ns.FillWelcome()
   if not welcome then return end
   if welcome.SetTitle then welcome:SetTitle(L["Welcome to Wowish"]) end
-  body:SetText(L["Wowish looks at your character when you are out of combat and tells you the few things worth doing next: quests ready to hand in, unspent talent points, full bags, where to quest, and (for Hunters) ammo."]
+  body:SetText(L["Wowish looks at your character when you are out of combat and tells you the few things worth doing next: quests ready to hand in, new spells at your trainer, unspent talent points, full bags, where to quest, and (for Hunters) ammo."]
     .. "\n\n|cffffd100" .. L["Never acts in combat. Never presses a button or casts anything for you. Waypoints only when you click one."]
     .. "|r\n\n|cffffd100" .. L["Optional helpers"] .. "|r")
   helpers:SetText(ns.HelperStatus())

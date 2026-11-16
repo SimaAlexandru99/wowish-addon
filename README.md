@@ -4,6 +4,7 @@ A small, passive advisor for **WoW Forever** (1.60.1). Out of combat it shows th
 for your character:
 
 - quests ready to hand in, grouped by where you hand them in;
+- new spells or ranks waiting at your class trainer;
 - unspent talent points;
 - bags almost full;
 - where to keep questing (never a dungeon or battleground);
@@ -26,4 +27,4 @@ Lua 5.1 with busted and luacheck: `luacheck *.lua spec && busted`. Design: `DESI
 the BigWigs packager from `v*` tags.
 
 ## License
-GPL-3.0-or-later (`LICENSE`).
+GPL-3.0-or-later (`LICENSE`). Third-party data and credits: `THIRD_PARTY.md`.
