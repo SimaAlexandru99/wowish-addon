@@ -15,7 +15,9 @@ function ns.HelperStatus()
     or missing(L["QuestieDB not found: advice comes without locations."])
   local tomtom = (TomTom and TomTom.AddWaypoint) and ok(L["TomTom found: waypoints use TomTom."])
     or missing(L["TomTom not found: waypoints use the game's own map pin."])
-  return questie .. "\n" .. tomtom
+  local route = (ns.RoutePlanner and ns.RoutePlanner()) and ok(L["ShortestPathForever found: real routes on the map and minimap."])
+    or missing(L["ShortestPathForever not found: a straight-line guide on the minimap. Install it for real routes."])
+  return questie .. "\n" .. tomtom .. "\n" .. route
 end
 
 -- Language changed: every visible text follows, tips are recomputed in the new language.

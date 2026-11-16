@@ -1,6 +1,6 @@
 local mock = require("spec.wow_mock")
 local FILES = { "Core.lua", "Locale.lua", "Questie.lua",
-  "Waypoint.lua", "RulesCommon.lua", "RulesHunter.lua",
+  "Waypoint.lua", "MinimapGuide.lua", "Navigation.lua", "RulesCommon.lua", "RulesHunter.lua",
   "UI.lua", "Welcome.lua",
   "SettingsPanel.lua" }
 

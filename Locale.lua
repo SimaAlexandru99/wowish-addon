@@ -36,7 +36,10 @@ local RO = {
   ["bullets"] = "gloante",
   -- main window, chat
   ["Wowish - what to do now"] = "Wowish - ce fac acum",
-  ["Waypoint"] = "Waypoint",
+  ["Take me there"] = "Du-ma acolo",
+  ["route started with ShortestPathForever: %s."] = "ruta pornita cu ShortestPathForever: %s.",
+  [" About %d min by the fastest route."] = " Cam %d min pe drumul cel mai rapid.",
+  ["you have arrived: %s."] = "ai ajuns: %s.",
   ["Settings"] = "Setari",
   ["Nothing urgent right now."] = "Nimic urgent acum.",
   ["Tips appear here when something needs your attention."] =
@@ -71,6 +74,10 @@ local RO = {
   ["TomTom not found: waypoints use the game's own map pin."] =
     "TomTom lipseste: waypoint-urile folosesc pinul de harta al jocului.",
   ["Quick setup"] = "Setare rapida",
+  ["ShortestPathForever found: real routes on the map and minimap."] =
+    "ShortestPathForever gasit: rute reale pe harta si pe minimap.",
+  ["ShortestPathForever not found: a straight-line guide on the minimap. Install it for real routes."] =
+    "ShortestPathForever lipseste: un ghid in linie dreapta pe minimap. Instaleaza-l pentru rute reale.",
   ["Romanian language (Romana)"] = "Limba romana (Romana)",
   ["Show a one-line summary in chat when I log in"] = "Arata un rezumat de o linie in chat la login",
   ["Reopen anytime: /wowish welcome"] = "Redeschizi oricand: /wowish welcome",
@@ -90,10 +97,13 @@ local RO = {
   ["Reset"] = "Reseteaza",
   ["Welcome screen"] = "Ecranul de bun venit",
   ["Show"] = "Arata",
-  ["Talents"] = "Talente",
-  ["Spellbook"] = "Vraji",
-  ["Bags"] = "Bagaje",
   ["Map"] = "Harta",
+  ["Press %s to open your talents."] = "Apasa %s pentru talente.",
+  ["Open your talents from the game menu."] = "Deschide talentele din meniul jocului.",
+  ["Press %s to open your spellbook."] = "Apasa %s pentru cartea de vraji.",
+  ["Open your spellbook from the game menu."] = "Deschide cartea de vraji din meniul jocului.",
+  ["Press %s to open your bags."] = "Apasa %s pentru bagaje.",
+  ["Open your bags from the bag bar."] = "Deschide bagajele din bara de bagaje.",
   ["Hide this tip. It comes back when things change."] = "Ascunde sfatul. Revine cand se schimba ceva.",
   ["this window cannot be opened from here; use its key binding."] = "fereastra asta nu se poate deschide de aici; foloseste tasta ei.",
   ["Show the minimap button"] = "Arata butonul de langa minimap",

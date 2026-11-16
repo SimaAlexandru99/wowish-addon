@@ -1,5 +1,6 @@
 local mock = require("spec.wow_mock")
-local FILES = { "Core.lua", "Locale.lua", "Questie.lua", "Waypoint.lua", "UI.lua", "MinimapButton.lua", "NextBar.lua",
+local FILES = { "Core.lua", "Locale.lua", "Questie.lua", "Waypoint.lua", "MinimapGuide.lua",
+  "Navigation.lua", "UI.lua", "MinimapButton.lua", "NextBar.lua",
   "Welcome.lua", "SettingsPanel.lua" }
 
 local TIPS = {
@@ -155,35 +156,49 @@ describe("access and window layout", function()
 
   describe("tip buttons", function()
     local ACT = {
-      { id = "talents", kind = "talent", priority = 95, what = "Spend.", action = { open = "talents" } },
-      { id = "bags", kind = "bags", priority = 86, what = "Bags.", action = { open = "bags" } },
-      { id = "trainer", kind = "trainer", priority = 80, what = "Train.", action = { open = "spellbook" } },
+      { id = "talents", kind = "talent", priority = 95, what = "Spend.", why = "Power.", hint = "talents" },
+      { id = "bags", kind = "bags", priority = 86, what = "Bags.", why = "Loot.", hint = "bags" },
+      { id = "trainer", kind = "trainer", priority = 80, what = "Train.", why = "Ranks.", hint = "spellbook" },
       { id = "zone", kind = "zone", priority = 50, what = "Zone.", action = { open = "map", arg = 1440 } },
       { id = "turnin", kind = "quest", priority = 90, what = "Turn in.",
         waypoint = { map = 1413, x = 0.5, y = 0.5, title = "T" } },
     }
     before_each(function()
+      mock.bindings = { TOGGLETALENTS = "N", OPENALLBAGS = "SHIFT-B" } -- no key set for the spellbook
       SlashCmdList.WOWISH("")
       setTips(ACT)
     end)
 
-    it("label each card with what its button opens", function()
+    it("show a button only for the map and for places", function()
       local labels = {}
-      for _, c in ipairs(cards()) do labels[#labels + 1] = c.go.text end
-      assert.same({ "Talents", "Bags", "Spellbook", "Map", "Waypoint" }, labels)
+      for i, c in ipairs(cards()) do labels[i] = c.go.shown and c.go.text or false end
+      assert.same({ false, false, false, "Map", "Take me there" }, labels)
     end)
 
-    it("open the matching game window and nothing else", function()
-      for i = 1, 4 do cards()[i].go:Click() end
-      assert.same({ "talents", "bags", "spellbook", "map:1440" }, mock.opened)
+    it("name the player's own key for talents, spellbook and bags", function()
+      local c = cards()
+      assert.matches("Press N to open your talents%.", c[1].why.text)
+      assert.matches("Press SHIFT%-B to open your bags%.", c[2].why.text)
+      assert.matches("Open your spellbook from the game menu%.", c[3].why.text)
+    end)
+
+    it("open only the world map, and take me there for places", function()
+      cards()[4].go:Click()
+      assert.same({ "map:1440" }, mock.opened)
       cards()[5].go:Click()
       assert.same({ map = 1413, x = 0.5, y = 0.5 }, mock.waypoint)
     end)
 
-    it("explain in chat when a window cannot be opened", function()
-      _G.PlayerSpellsUtil = nil
-      cards()[1].go:Click()
-      assert.matches("cannot be opened from here", mock.lastChat())
+    it("never call the openers that taint action bars and bags", function()
+      local ls = assert(io.popen("ls *.lua"))
+      for f in ls:lines() do -- every addon file, not only the ones this spec loads
+        local src = assert(io.open(f)):read("*a")
+        for _, name in ipairs({ "PlayerSpellsUtil", "ToggleSpellBook", "ToggleTalentFrame", "OpenAllBags",
+          "ToggleAllBags", "OpenBag", "ToggleBackpack" }) do
+          assert.falsy(src:find(name, 1, true), name .. " in " .. f)
+        end
+      end
+      ls:close()
     end)
 
     it("show the small x only while the mouse is over the card", function()

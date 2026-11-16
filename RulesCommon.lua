@@ -123,7 +123,7 @@ ns.RegisterRule({
     local n = (classPts or 0) + (specPts or 0)
     if not has or n <= 0 then return {} end
     return { {
-      id = "talents", kind = "talent", priority = 95, action = { open = "talents" },
+      id = "talents", kind = "talent", priority = 95, hint = "talents",
       what = string.format(L["You have %s."], ns.Count(n, "unspent talent point")),
       why = L["Open your talents and spend them: an unspent point is power you are not using."],
     } }
@@ -146,7 +146,7 @@ ns.RegisterRule({
     if total == 0 or free > 4 then return {} end
     return { {
       -- with 0 free slots loot is being lost right now
-      id = "bags", kind = "bags", priority = free == 0 and 86 or 65, action = { open = "bags" },
+      id = "bags", kind = "bags", priority = free == 0 and 86 or 65, hint = "bags",
       what = string.format(L["Bags almost full: %s of %d."], ns.Count(free, "free slot"), total),
       why = L["With full bags you start leaving loot behind. Sell or destroy grey items."],
     } }

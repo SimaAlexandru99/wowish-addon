@@ -17,14 +17,17 @@ click one. English and Romanian.
 - The **minimap button** (left-click: window, right-click: settings, drag: move; the number is how many tips are
   waiting), `/wowish`, the Addon Compartment, or a key you set in Key Bindings > AddOns: open/close the window.
 - Optional: a one-line bar under the minimap with the current #1 tip (Options > AddOns > Wowish).
-- Hover a card for its full text and a small x to hide it. Each card has one button: Waypoint, or the game
-  window you need (Talents, Spellbook, Bags, Map). Buttons only open windows; they never act for you.
-- `/wowish go N`: waypoint to tip N. `/wowish clear`: remove it. `/wowish welcome`: the welcome screen.
+- Hover a card for its full text and a small x to hide it. Cards with a place have Take me there, the zone tip
+  has Map, and talent, trainer and bag tips name the key that opens that window. Buttons never act for you.
+- `/wowish go N`: take me there for tip N. `/wowish clear`: stop it. `/wowish welcome`: the welcome screen.
 - Options > AddOns > Wowish: language, login line, window size, which tips to show.
 
 ## Optional helpers
 - **QuestieDB**: adds where to go (turn-in NPCs, ammo vendors). Read at run time; nothing is copied.
 - **TomTom**: waypoints use its arrow; without it, the game's own map pin.
+- **ShortestPathForever**: "Take me there" asks it for the real route (walking, flights, boats, portals), drawn on
+  the map and minimap, and cards show the travel time. Without it, Wowish draws a straight-line guide on the
+  minimap (dots and an edge arrow; it does not know roads or flights).
 
 ## Development
 Lua 5.1 with busted and luacheck: `luacheck *.lua spec && busted`. Design: `DESIGN.md`. Releases are built by
