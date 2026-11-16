@@ -1,5 +1,6 @@
-__pycache__/
-*.pyc
-# private: generated from the player's exports and local QuestieDB (license unclear) - never commit
+# packager output
+.release/
+# private leftovers of the old Python prototype (player data, QuestieDB extracts) - never commit
 data/
-addon/Wowish/Wowish_Data.lua
+addon/
+__pycache__/

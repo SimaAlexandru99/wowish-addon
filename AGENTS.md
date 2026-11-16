@@ -1,7 +1,9 @@
-# Wowish - notes for coding agents (T3 Code etc.)
-- WoW Forever addon (client 1.60.1, TOC 16001). Advisor outside combat only; passive; no input automation; GPL-3.0 (see LICENSE).
-- Layout: `addon/Wowish/` (Lua), `wowish_engine.py` (rules -> data/suggestions.json), `gen_data.py` (-> Wowish_Data.lua), `questie_local.py` (read-only QuestieDB reader), `test/`.
-- Needs local player data: set `WOWISH_DATA_DIR` (default `~/.hermes/workspace/wow`) with `char.json`/`char_msi.json`, `items_20-30_forever.md`, `lua_sv.py`, `test/lua_check.py`.
-- Run: `python3 test/test_wowish.py`. Lua cannot be executed here; `lua_check.py` is structural only. In-game behaviour is UNTESTED until verified by the player.
-- Never commit data/ or Wowish_Data.lua (QuestieDB-derived, license ambiguous). Do not copy text from Icy Veins/Wowhead/Maxroll/Guidelime. No scraping.
-- No push, no publish, no copying into game folders without the owner's explicit GO.
+# Wowish - notes for coding agents
+- WoW Forever addon (client 1.60.1, Interface 16001). Forever is Mainline-family (game type "camelot", modern `C_*` API, secret values), NOT Classic Era: check APIs with the `wow-api` MCP (`.mcp.json`, channel `forever`) or by grepping installed Forever addons.
+- Passive advisor: never act in combat, no input automation, no network, waypoints only on an explicit click/command. GPL-3.0-or-later.
+- Layout: addon files at the repo root, load order = `Wowish.toc`; `spec/` busted tests with `spec/wow_mock.lua` (extend the mock for every new client call); `docs/mockups/` approved UI.
+- Run: `PATH=~/.local/share/lua51-dev/bin:$PATH; luacheck *.lua spec && busted` (Lua 5.1 + LuaRocks via hererocks, no sudo). CI runs the same (`.github/workflows/test.yml`). In-game behaviour is UNTESTED until the player confirms it.
+- QuestieDB is an optional runtime dependency read through `LibQuestieDB` (contract 4). Never copy its data into the repo or the package; its maintainers ask for a dependency, not embedding. Do not copy text from Icy Veins/Wowhead/Maxroll/Guidelime.
+- Texts: English keys in `L["..."]`, Romanian in `Locale.lua` without diacritics; counted nouns go through `ns.Count`.
+- `data/` and `addon/` are ignored leftovers of the private Python prototype (player data, QuestieDB extracts): never commit them.
+- Release: tag `v*` runs `.github/workflows/release.yml` (BigWigs packager; secrets `CF_API_TOKEN`, `WAGO_API_TOKEN`). No push to main, no tag, no publish, no copying into game folders without the owner's explicit GO.
