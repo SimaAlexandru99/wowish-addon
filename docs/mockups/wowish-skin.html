@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wowish skin mockup</title>
+<style>
+  /* Page chrome follows the viewer theme; game frames use fixed in-game colours on purpose.
+     Only what the client can draw: flat colours with alpha, two-colour gradients, one tinted 9-slice texture
+     for rounded corners, one tinted icon sheet. No blur, no drop shadows, no letter spacing. */
+  .label { font: 600 12px var(--font-sans); letter-spacing: .06em; text-transform: uppercase;
+    color: var(--muted-foreground); margin: 22px 0 8px; }
+  .label:first-child { margin-top: 0; }
+  .note { font: 13px/1.5 var(--font-sans); color: var(--muted-foreground); margin: 8px 0 0; }
+  .note b { color: var(--foreground); font-weight: 600; }
+  ul.note { padding-left: 18px; }
+
+  /* Stand-in for the game world behind the window. */
+  .scene { border-radius: var(--radius); padding: 16px; display: flex; flex-wrap: wrap; gap: 16px;
+    justify-content: center; align-items: flex-start;
+    background:
+      radial-gradient(120% 60% at 70% 62%, rgba(255,190,120,.5), transparent 60%),
+      linear-gradient(180deg, #1f2a44 0%, #4a4763 34%, #b9805c 58%, #5c4029 61%, #2e2118 100%); }
+
+  .wx { --text: #ece7da; --dim: #a8a297; --gold: #ffd100; --line: rgba(255,255,255,.09);
+    box-sizing: border-box; width: 100%; max-width: 540px; background: rgba(14,16,21,.9);
+    border: 1px solid rgba(255,255,255,.12); border-radius: 10px; color: var(--text);
+    font: 13px/1.4 "Friz Quadrata TT", "Friz Quadrata", Candara, Optima, "Gill Sans", "Trebuchet MS", sans-serif; }
+  .wx.small { max-width: 300px; }
+  .wx.mid { max-width: 430px; }
+  .wx svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  .head { display: flex; align-items: center; gap: 10px; padding: 10px 12px 8px; }
+  .logo { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; flex: none;
+    color: var(--gold); background: rgba(255,209,0,.12); border: 1px solid rgba(255,209,0,.5); }
+  .logo svg { width: 18px; height: 18px; }
+  .head .t { flex: 1; min-width: 0; }
+  .head .name { font-size: 15px; }
+  .head .name span { color: var(--dim); }
+  .head .sub { font-size: 12px; color: var(--dim); }
+  .ib { width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center; color: var(--dim);
+    cursor: pointer; }
+  .ib:hover { background: rgba(255,255,255,.1); color: var(--text); }
+  .ib svg { width: 12px; height: 12px; }
+
+  .body { padding: 2px 10px 10px; display: grid; gap: 6px; }
+  .tip { --k: #f5c542; position: relative; display: grid; grid-template-columns: 32px 1fr auto 20px;
+    gap: 0 10px; align-items: start; padding: 9px 6px 9px 16px; border-radius: 7px;
+    background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.06); }
+  .tip::before { content: ""; position: absolute; left: 6px; top: 9px; bottom: 9px; width: 3px; background: var(--k); }
+  .tip:hover, .tip.is-hover { background: rgba(255,255,255,.08); }
+  .tip.first { border-color: color-mix(in srgb, var(--k) 50%, transparent);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--k) 17%, transparent), rgba(255,255,255,.045) 70%); }
+  .ico { position: relative; width: 32px; height: 32px; border-radius: 7px; display: grid; place-items: center;
+    color: var(--k); background: color-mix(in srgb, var(--k) 16%, transparent); }
+  .ico svg { width: 18px; height: 18px; }
+  .ico i { position: absolute; right: -5px; bottom: -5px; min-width: 15px; height: 15px; border-radius: 5px;
+    background: #0e1015; color: var(--gold); font-style: normal; font-size: 11px; line-height: 15px; text-align: center; }
+  .what { font-size: 13.5px; }
+  .tip.first .what { font-size: 14.5px; }
+  .why { font-size: 12px; color: var(--dim); margin-top: 2px; }
+  .key { color: var(--gold); }
+  .act { text-align: right; }
+  .btn { display: inline-block; font-size: 12px; padding: 4px 10px; border-radius: 5px; white-space: nowrap;
+    cursor: pointer; color: var(--gold); background: rgba(255,209,0,.13); border: 1px solid rgba(255,209,0,.5); }
+  .btn:hover { background: rgba(255,209,0,.25); }
+  .btn.quiet { color: var(--text); background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.18); }
+  .btn.quiet:hover { background: rgba(255,255,255,.13); }
+  .eta { font-size: 11px; color: var(--dim); margin-top: 3px; }
+  .mini { display: grid; gap: 2px; visibility: hidden; }
+  .tip:hover .mini, .tip.is-hover .mini { visibility: visible; }
+
+  .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    border-top: 1px solid var(--line); padding: 7px 10px; }
+  .link { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim);
+    padding: 3px 6px; border-radius: 5px; cursor: pointer; }
+  .link:hover { background: rgba(255,255,255,.08); color: var(--text); }
+  .link svg { width: 14px; height: 14px; }
+  .foot .hint { font-size: 12px; color: var(--dim); }
+
+  .empty { text-align: center; padding: 18px 12px 22px; }
+  .empty .logo { width: 40px; height: 40px; border-radius: 10px; margin: 0 auto 10px; }
+  .empty .logo svg { width: 26px; height: 26px; }
+  .empty p { margin: 0; }
+  .empty p + p { color: var(--dim); font-size: 12px; margin-top: 4px; }
+
+  .side { display: grid; gap: 14px; justify-items: center; }
+  .map { position: relative; width: 150px; height: 128px; }
+  .map .disc { position: absolute; right: 0; top: 0; width: 120px; height: 120px; border-radius: 50%;
+    box-sizing: border-box; border: 3px solid #86754a;
+    background: radial-gradient(circle at 40% 35%, #70804f, #3b4c34 60%, #1d2a22); }
+  .map .mb { position: absolute; left: 14px; bottom: 6px; width: 30px; height: 30px; border-radius: 50%;
+    box-sizing: border-box; display: grid; place-items: center; background: #0e1015; border: 2px solid #c8a64a;
+    color: #ffd100; }
+  .map .mb svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round; }
+  .map .mb i { position: absolute; right: -6px; bottom: -4px; min-width: 15px; height: 15px; border-radius: 8px;
+    background: #ffd100; color: #14161b; font: bold 11px/15px Arial, sans-serif; text-align: center; }
+  .nextbar { --k: #b58bf0; position: relative; display: flex; align-items: center; gap: 6px; width: 230px;
+    height: 22px; padding: 0 8px 0 12px; border-radius: 6px; max-width: 100%; }
+  .nextbar::before { content: ""; position: absolute; left: 5px; top: 5px; bottom: 5px; width: 3px; background: var(--k); }
+  .nextbar svg { width: 13px; height: 13px; color: var(--gold); }
+  .nextbar span { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cap { font: 11px var(--font-sans); color: rgba(255,255,255,.8); text-align: center; margin-top: 4px; }
+
+  .wbody { padding: 2px 14px 12px; }
+  .wbody p { margin: 0 0 10px; }
+  .promise { position: relative; padding: 7px 10px 7px 16px; border-radius: 7px; background: rgba(255,209,0,.08);
+    font-size: 12px; margin-bottom: 10px; }
+  .promise::before { content: ""; position: absolute; left: 6px; top: 7px; bottom: 7px; width: 3px; background: var(--gold); }
+  .sect { color: var(--gold); font-size: 13px; margin: 10px 0 5px; }
+  .dep { display: flex; gap: 8px; align-items: baseline; font-size: 12px; margin: 3px 0; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: #58c66a; }
+  .dot.no { background: #e0a030; }
+  .chk { display: flex; gap: 8px; align-items: center; font-size: 12.5px; margin: 5px 0; }
+  .box { width: 15px; height: 15px; border-radius: 4px; box-sizing: border-box; flex: none; display: grid;
+    place-items: center; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.05); color: var(--gold); }
+  .box.on { border-color: rgba(255,209,0,.6); background: rgba(255,209,0,.14); }
+  .box svg { width: 11px; height: 11px; stroke-width: 3; }
+  .foot .btns { display: flex; gap: 6px; }
+
+  .kinds { max-width: none; background: #0e1015; padding: 16px; border-radius: var(--radius); display: flex;
+    flex-wrap: wrap; gap: 8px 14px; }
+  .kind { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; }
+  .kind .ico { width: 24px; height: 24px; border-radius: 6px; }
+  .kind .ico svg { width: 14px; height: 14px; }
+
+  @media (max-width: 520px) {
+    .tip { grid-template-columns: 32px 1fr 20px; }
+    .act { grid-column: 2; grid-row: 2; text-align: left; margin-top: 6px; display: flex; gap: 8px; align-items: center; }
+    .mini { grid-column: 3; grid-row: 1; }
+    .eta { margin-top: 0; }
+    .foot .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 24 24"><path d="M4 7l4 11 4-8 4 8 3.3-8.8"/><circle cx="20" cy="6.5" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-quest" viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5.3 3c-1.1.7-1.8 1.4-1.8 2.7"/><path d="M12 18.5h.01"/></symbol>
+  <symbol id="i-talent" viewBox="0 0 24 24"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></symbol>
+  <symbol id="i-trainer" viewBox="0 0 24 24"><path d="M5 17V7a3 3 0 0 1 3-3h11v16H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></symbol>
+  <symbol id="i-bags" viewBox="0 0 24 24"><path d="M8 8h8l3 9.5a2.2 2.2 0 0 1-2.1 3H7.1a2.2 2.2 0 0 1-2.1-3z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
+  <symbol id="i-zone" viewBox="0 0 24 24"><path d="M12 21s-6-5.4-6-10a6 6 0 0 1 12 0c0 4.600-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></symbol>
+  <symbol id="i-repair" viewBox="0 0 24 24"><path d="M4 20l8.500-8.500"/><path d="M11 7l6 6 3-3-6-6z"/></symbol>
+  <symbol id="i-ammo" viewBox="0 0 24 24"><path d="M5 19L20 4"/><path d="M13 4h7v7"/><path d="M4 15v5h5"/></symbol>
+  <symbol id="i-fund" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.500"/></symbol>
+  <symbol id="i-commissions" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4"/><path d="M12 12v8"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-snooze" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.500 12s3.500-6 9.500-6 9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6z"/><circle cx="12" cy="12" r="2.500"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
+</svg>
+
+<div class="label">1 · Main window (/wowish)</div>
+<div class="scene">
+  <div class="wx">
+    <div class="head">
+      <div class="logo"><svg><use href="#i-logo"/></svg></div>
+      <div class="t"><div class="name">Wowish <span>- what to do now</span></div>
+        <div class="sub">Example Hunter, level 25 - updated 1 min ago</div></div>
+      <div class="ib" title="Close (Escape)"><svg><use href="#i-x"/></svg></div>
+    </div>
+    <div class="body">
+      <div class="tip first" style="--k:#b58bf0">
+        <div class="ico"><svg><use href="#i-talent"/></svg><i>1</i></div>
+        <div><div class="what">You have 1 unspent talent point.</div>
+          <div class="why">Open your talents and spend them: an unspent point is power you are not using.
+            <span class="key">Press N to open your talents.</span></div></div>
+        <div class="act"></div>
+        <div class="mini"><span class="ib" title="Hide this tip. It comes back when things change."><svg><use href="#i-x"/></svg></span>
+          <span class="ib" title="Snooze this tip for 30 minutes."><svg><use href="#i-snooze"/></svg></span></div>
+      </div>
+      <div class="tip is-hover" style="--k:#f5c542">
+        <div class="ico"><svg><use href="#i-quest"/></svg><i>2</i></div>
+        <div><div class="what">Turn in 2 quests in The Barrens: Fungal Spores, Plainstrider Menace.</div>
+          <div class="why">Completed quests give their XP only when you hand them in. They are on your current map.</div></div>
+        <div class="act"><span class="btn">Take me there</span><div class="eta">about 4 min</div></div>
+        <div class="mini"><span class="ib" title="Hide this tip. It comes back when things change."><svg><use href="#i-x"/></svg></span>
+          <span class="ib" title="Snooze this tip for 30 minutes."><svg><use href="#i-snooze"/></svg></span></div>
+      </div>
+      <div class="tip" style="--k:#7fa2f7">
+        <div class="ico"><svg><use href="#i-trainer"/></svg><i>3</i></div>
+        <div><div class="what">Visit your class trainer: 2 new spells (Arcane Shot, Serpent Sting).</div>
+          <div class="why">New ranks are stronger versions of spells you already use, and trainers teach them for a small fee.
+            <span class="key">Press P to open your spellbook.</span></div></div>
+        <div class="act"><span class="btn">Take me there</span><div class="eta">about 9 min</div></div>
+        <div class="mini"><span class="ib"><svg><use href="#i-x"/></svg></span><span class="ib"><svg><use href="#i-snooze"/></svg></span></div>
+      </div>
+      <div class="tip" style="--k:#d59a5f">
+        <div class="ico"><svg><use href="#i-bags"/></svg><i>4</i></div>
+        <div><div class="what">Bags almost full: 3 free slots of 64.</div>
+          <div class="why">With full bags you start leaving loot behind. Sell or destroy grey items.
+            <span class="key">Press B to open your bags.</span></div></div>
+        <div class="act"></div>
+        <div class="mini"><span class="ib"><svg><use href="#i-x"/></svg></span><span class="ib"><svg><use href="#i-snooze"/></svg></span></div>
+      </div>
+      <div class="tip" style="--k:#5cc0d6">
+        <div class="ico"><svg><use href="#i-zone"/></svg><i>5</i></div>
+        <div><div class="what">Keep questing in The Barrens: 6 open quests at your level (Raptor Thieves, Disrupt the Attacks, ...).</div>
+          <div class="why">Most of your active objectives near your level are there, so the least travel per XP. You are at 42% of level 25.</div></div>
+        <div class="act"><span class="btn quiet">Map</span></div>
+        <div class="mini"><span class="ib"><svg><use href="#i-x"/></svg></span><span class="ib"><svg><use href="#i-snooze"/></svg></span></div>
+      </div>
+    </div>
+    <div class="foot">
+      <span class="link"><svg><use href="#i-eye"/></svg>Show 2 hidden</span>
+      <span class="link"><svg><use href="#i-settings"/></svg>Settings</span>
+    </div>
+  </div>
+</div>
+<p class="note">Tip 1 is the one to do first: bigger text, its colour as border and wash. Tip 2 is drawn with the mouse over it:
+  hide (x) and snooze (clock) appear only then. The small gold number is the N of <b>/wowish go N</b>.
+  Travel time sits under the button instead of inside the sentence.</p>
+
+<div class="label">2 · Nothing to do, minimap button, next-tip bar</div>
+<div class="scene">
+  <div class="wx small">
+    <div class="head">
+      <div class="logo"><svg><use href="#i-logo"/></svg></div>
+      <div class="t"><div class="name">Wowish</div><div class="sub">Example Hunter, level 25 - updated just now</div></div>
+      <div class="ib"><svg><use href="#i-x"/></svg></div>
+    </div>
+    <div class="empty">
+      <div class="logo"><svg><use href="#i-logo"/></svg></div>
+      <p>Nothing urgent right now.</p>
+      <p>Tips appear here when something needs your attention.</p>
+    </div>
+    <div class="foot"><span></span><span class="link"><svg><use href="#i-settings"/></svg>Settings</span></div>
+  </div>
+  <div class="side">
+    <div>
+      <div class="map"><div class="disc"></div>
+        <div class="mb"><svg><use href="#i-logo"/></svg><i>5</i></div></div>
+      <div class="cap">Minimap button: own mark, tip count</div>
+    </div>
+    <div>
+      <div class="wx nextbar"><svg><use href="#i-logo"/></svg><span>You have 1 unspent talent point.</span></div>
+      <div class="cap">Next-tip bar (off by default)</div>
+    </div>
+  </div>
+</div>
+
+<div class="label">3 · Welcome (first login, /wowish welcome)</div>
+<div class="scene">
+  <div class="wx mid">
+    <div class="head">
+      <div class="logo"><svg><use href="#i-logo"/></svg></div>
+      <div class="t"><div class="name">Welcome to Wowish</div></div>
+      <div class="ib"><svg><use href="#i-x"/></svg></div>
+    </div>
+    <div class="wbody">
+      <p>Wowish looks at your character when you are out of combat and tells you the few things worth doing next:
+        quests ready to hand in, new spells at your trainer, unspent talent points, full bags, where to quest,
+        and (for Hunters) ammo.</p>
+      <div class="promise">Never acts in combat. Never presses a button or casts anything for you.
+        Waypoints only when you click one.</div>
+      <div class="sect">Optional helpers</div>
+      <div class="dep"><span class="dot"></span><span>QuestieDB found: advice includes where to go.</span></div>
+      <div class="dep"><span class="dot no"></span><span>TomTom not found: waypoints use the game's own map pin.</span></div>
+      <div class="sect">Quick setup</div>
+      <div class="chk"><span class="box"></span>Romanian language (Romana)</div>
+      <div class="chk"><span class="box on"><svg><use href="#i-check"/></svg></span>Show a one-line summary in chat when I log in</div>
+      <div class="chk"><span class="box on"><svg><use href="#i-check"/></svg></span>Show the minimap button</div>
+      <div class="chk"><span class="box"></span>Show the next tip under the minimap</div>
+    </div>
+    <div class="foot"><span class="hint">Reopen anytime: /wowish welcome</span>
+      <span class="btns"><span class="btn quiet">Close</span><span class="btn">Show my advice</span></span></div>
+  </div>
+</div>
+
+<div class="label">4 · One colour and one icon per kind of tip</div>
+<div class="wx kinds">
+  <span class="kind" style="--k:#f5c542"><span class="ico"><svg><use href="#i-quest"/></svg></span>Quests</span>
+  <span class="kind" style="--k:#b58bf0"><span class="ico"><svg><use href="#i-talent"/></svg></span>Talents</span>
+  <span class="kind" style="--k:#7fa2f7"><span class="ico"><svg><use href="#i-trainer"/></svg></span>Trainer</span>
+  <span class="kind" style="--k:#ef6f4d"><span class="ico"><svg><use href="#i-repair"/></svg></span>Repair</span>
+  <span class="kind" style="--k:#8ccb5e"><span class="ico"><svg><use href="#i-ammo"/></svg></span>Ammo</span>
+  <span class="kind" style="--k:#d59a5f"><span class="ico"><svg><use href="#i-bags"/></svg></span>Bags</span>
+  <span class="kind" style="--k:#5cc0d6"><span class="ico"><svg><use href="#i-zone"/></svg></span>Next zone</span>
+  <span class="kind" style="--k:#e6d9a2"><span class="ico"><svg><use href="#i-fund"/></svg></span>Gold plan</span>
+  <span class="kind" style="--k:#e88fb0"><span class="ico"><svg><use href="#i-commissions"/></svg></span>Commissions</span>
+</div>
+
+<div class="label">How it would be built</div>
+<ul class="note">
+  <li><b>Same behaviour.</b> Still 5 tips, same texts, same numbers, hides in combat, Escape closes it. Only the drawing changes.</li>
+  <li><b>No blur, no shadows.</b> The client cannot draw them; the panel is one flat colour at 90% opacity.</li>
+  <li><b>Two small image files.</b> One rounded-corner piece stretched and tinted for every panel, card and button,
+    one sheet with the 9 icons and the logo. Well under 100 KB.</li>
+  <li><b>Game font.</b> Text stays in the client's own font, so every language keeps working. This page uses a stand-in font.</li>
+  <li><b>Stays native.</b> Tooltips and Options &gt; AddOns &gt; Wowish keep the Blizzard look.</li>
+</ul>
+
+</body>
+</html>
