@@ -73,6 +73,8 @@ local RO = {
     "Un sfat ascuns despre genti, jurnalul de questuri, reparatii sau aur ramane ascuns pana se schimba situatia, nu doar un numar.",
   ["Missed Apprentice Riding at 40? The gold plan keeps it as your goal."] =
     "Nu ai luat Apprentice Riding la 40? Planul de aur il pastreaza ca tinta.",
+  ["0.7.2 only tidies the download; the changes above came with 0.7.1."] =
+    "0.7.2 doar curata pachetul descarcat; schimbarile de mai sus au venit cu 0.7.1.",
   ["Snooze this tip for 30 minutes."] = "Amana acest sfat 30 de minute.",
   ["Show %d hidden"] = "Arata %d ascunse",
   ["nothing urgent right now. (/wowish)"] = "nimic urgent acum. (/wowish)",

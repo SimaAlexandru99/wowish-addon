@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.7.2
+- Packaging only, no change in the game: release notes now come from this file, and a developer note no longer ships
+  in the download.
+
 ## v0.7.1
 - A tip you hide or snooze no longer takes a place in the top 5: the next tip moves up.
 - Hiding the bag space, quest log, repair, next zone or gold plan tip now holds until the situation itself changes

@@ -22,7 +22,7 @@ Owner steps only (accounts, tokens). Nothing here is published by the agent.
 
 ## 3. Then (agent, via PR to main, needs your GO to merge)
 - Add to `Wowish.toc`: `## X-Curse-Project-ID: <id>` and `## X-Wago-ID: <id>`.
-- Tag `v0.7.1` (or re-run the release) so the packager uploads. Re-pushing `v0.7.0` is not needed.
+- Tag `v0.7.2` (after the IDs are in the TOC) so the packager uploads. Re-running `v0.7.1` cannot work: its TOC has no IDs.
 
 ## Risk
 - Forever is a new flavor. The packager (`-forever` in the zip name) may be rejected by CurseForge/Wago if they have no

@@ -4,11 +4,12 @@ local _, ns = ...
 local L = ns.L
 
 ns.CHANGES = {
-  version = "0.7.1",
+  version = "0.7.2",
   lines = {
     "Hidden and snoozed tips no longer take a place in the top 5.",
     "A hidden bag, quest log, repair or gold tip stays hidden until the situation changes, not just a number.",
     "Missed Apprentice Riding at 40? The gold plan keeps it as your goal.",
+    "0.7.2 only tidies the download; the changes above came with 0.7.1.",
   },
 }
 
