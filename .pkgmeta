@@ -1,5 +1,9 @@
 package-as: Wowish
 
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
 ignore:
   - spec
   - docs
@@ -9,5 +13,6 @@ ignore:
   - .mcp.json
   - .pkgmeta
   - AGENTS.md
+  - CLAUDE.md
   - DESIGN.md
   - README.md
